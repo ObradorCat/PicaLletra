@@ -1,0 +1,132 @@
+{
+  "character": "En Pere",
+  "source": "design/mascota-pere/retalls/saluda.png (+ riu.png, pensa.png per a la cara)",
+  "viewBox": "140 0 640 630",
+  "convention": "Esquerra/dreta des del punt de vista d'en Pere (l'arracada és a la seva orella dreta). Pivots en coordenades del viewBox; rotació en graus, positiu = sentit horari. No reflectir.",
+  "hierarchy": {
+    "pere-root": [
+      "body"
+    ],
+    "body": [
+      "torso",
+      "arm-left-wave",
+      "head"
+    ],
+    "head": [
+      "face"
+    ],
+    "face": [
+      "eyes",
+      "brows",
+      "mouth"
+    ]
+  },
+  "pivots": {
+    "pere-root": [
+      450,
+      640
+    ],
+    "body": [
+      450,
+      640
+    ],
+    "torso": [
+      450,
+      640
+    ],
+    "head": [
+      470,
+      452
+    ],
+    "arm-left-wave": [
+      612,
+      540
+    ],
+    "mouth": [
+      506.5,
+      317.5
+    ],
+    "eye-right": [
+      430.1,
+      272.5
+    ],
+    "eye-left": [
+      545.8,
+      254.2
+    ],
+    "brow-left": [
+      531.0,
+      189.9
+    ],
+    "brow-right": [
+      409.7,
+      207.5
+    ]
+  },
+  "limits": {
+    "head": {
+      "rotation": [
+        -4,
+        4
+      ],
+      "y": [
+        -6,
+        4
+      ]
+    },
+    "torso": {
+      "scaleY": [
+        1,
+        1.015
+      ]
+    },
+    "eye-right": {
+      "scaleY": [
+        0.08,
+        1
+      ]
+    },
+    "eye-left": {
+      "scaleY": [
+        0.08,
+        1
+      ]
+    },
+    "brow-right": {
+      "y": [
+        -8,
+        4
+      ],
+      "rotation": [
+        -12,
+        12
+      ]
+    },
+    "brow-left": {
+      "y": [
+        -8,
+        4
+      ],
+      "rotation": [
+        -12,
+        12
+      ]
+    }
+  },
+  "restPose": "tots els valors a 0 / escala 1; cara: eyes-open, mouth-smile",
+  "replacements": {
+    "eyes": [
+      "eyes-open",
+      "eyes-happy"
+    ],
+    "mouth": [
+      "mouth-smile",
+      "mouth-talk",
+      "mouth-laugh",
+      "mouth-small"
+    ]
+  },
+  "pending": [
+    "arm-left-wave és el braç oficial sencer (saluda); caldrà partir-lo en braç/avantbraç/mà per al gest de saludar"
+  ]
+}
