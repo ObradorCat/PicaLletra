@@ -11,7 +11,7 @@ subtítols paraula a paraula, els retoques, els vesteixes i exportes el vídeo a
   es talla en trossos d'~1 minut pels silencis, així cada petició és petita.
 - **Editor de text**: corregir paraules, canviar temps, dividir (tecla Enter al cursor), unir, afegir,
   esborrar i desfer.
-- **Estils**: 5 estils ràpids (Picalletra, Lila, Titular, Clàssic, Retolador), font, mida, majúscules,
+- **Estils**: 7 estils ràpids (Mel, Auca, Rètol, Net, Titular, Clàssic, Retolador), font, mida, majúscules,
   colors, paraula que sona (color, caixa o salt), contorn, ombra, fons i posició.
 - **Exportar**: `.srt`, `.vtt` i **vídeo amb els subtítols cremats**, fet al dispositiu (MP4 a Chrome i
   Safari; WebM en navegadors que no poden fer MP4).
