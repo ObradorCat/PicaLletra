@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Auca } from "@/components/Auca";
+import { ComFunciona } from "@/components/ComFunciona";
 import { Logo, Wordmark } from "@/components/Logo";
 import { StylePicker } from "@/components/StylePicker";
 
@@ -131,16 +131,7 @@ export default function Home() {
         </header>
       </div>
 
-      <section id="com" className="mx-auto max-w-6xl px-5 py-24">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-          <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Com funciona?</h2>
-          <p className="m-0 max-w-[30em] text-lg leading-normal">
-            T&apos;ho expliquem amb l&apos;auca d&apos;en Pere: sis vinyetes i un rodolí a cada una, com les de tota la
-            vida.
-          </p>
-        </div>
-        <Auca />
-      </section>
+      <ComFunciona />
 
       <section id="estils" className="border-y-[3px] border-tinta bg-bitxo">
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-24">
