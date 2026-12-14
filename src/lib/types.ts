@@ -16,6 +16,8 @@ export interface Cue {
 }
 
 export type FontKey =
+  | "shrikhand"
+  | "instrument"
   | "unbounded"
   | "inter"
   | "montserrat"

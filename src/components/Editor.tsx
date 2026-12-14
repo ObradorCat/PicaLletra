@@ -148,7 +148,7 @@ export function Editor() {
       <Shell>
         <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-5 py-10">
           <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
-            Quin vídeo <span className="text-llima">subtitulem</span>?
+            Quin vídeo <span className="text-mel">subtitulem</span>?
           </h1>
           <p className="mt-3 text-boira">El vídeo no surt del teu dispositiu. Només n&apos;enviem l&apos;àudio per transcriure&apos;l.</p>
           <label
@@ -157,7 +157,7 @@ export function Editor() {
               e.preventDefault();
               chooseFile(e.dataTransfer.files[0]);
             }}
-            className="mt-8 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-lila/60 bg-nit-2 px-6 py-16 text-center hover:border-llima"
+            className="mt-8 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-bitxo/60 bg-tinta-2 px-6 py-16 text-center hover:border-mel"
           >
             <span className="font-display text-lg font-semibold">Arrossega el vídeo aquí</span>
             <span className="mt-2 text-sm text-boira">o toca per triar-lo · MP4, MOV, WebM</span>
@@ -205,7 +205,7 @@ export function Editor() {
               type="button"
               onClick={startExport}
               disabled={!!exporting || !cues.length}
-              className="rounded-full bg-llima px-5 py-2 text-sm font-bold text-nit hover:brightness-110 disabled:opacity-50"
+              className="rounded-full bg-mel px-5 py-2 text-sm font-bold text-tinta hover:brightness-110 disabled:opacity-50"
             >
               Exporta el vídeo
             </button>
@@ -241,7 +241,7 @@ export function Editor() {
                     setStyle({ ...DEFAULT_STYLE, ...saved.style });
                     setPhase("edit");
                   }}
-                  className="w-full rounded-2xl border border-lila bg-lila/15 p-4 text-left hover:bg-lila/25"
+                  className="w-full rounded-2xl border border-bitxo bg-bitxo/15 p-4 text-left hover:bg-bitxo/25"
                 >
                   <span className="font-semibold">Continua on ho vas deixar</span>
                   <span className="block text-sm text-boira">
@@ -250,7 +250,7 @@ export function Editor() {
                 </button>
               )}
 
-              <div className="rounded-2xl border border-linia bg-nit-2 p-5">
+              <div className="rounded-2xl border border-linia bg-tinta-2 p-5">
                 <h2 className="font-display text-lg font-semibold">Transcriu en català</h2>
                 <p className="mt-1 text-sm text-boira">
                   Escoltem el vídeo i t&apos;escrivim els subtítols paraula a paraula.
@@ -261,20 +261,20 @@ export function Editor() {
                     value={vocabulary}
                     onChange={(e) => setVocabulary(e.target.value)}
                     placeholder="p. ex. Picalletra, Vilafranca, Txell"
-                    className="mt-1 w-full rounded-lg border border-linia bg-nit px-3 py-2 text-sm placeholder:text-boira/60"
+                    className="mt-1 w-full rounded-lg border border-linia bg-tinta px-3 py-2 text-sm placeholder:text-boira/60"
                   />
                 </label>
                 <button
                   type="button"
                   onClick={startTranscription}
-                  className="mt-4 w-full rounded-full bg-llima px-5 py-3 font-display font-bold text-nit hover:brightness-110"
+                  className="mt-4 w-full rounded-full bg-mel px-5 py-3 font-bold text-tinta hover:brightness-110"
                 >
                   Fes-me els subtítols
                 </button>
               </div>
 
               {noKey && (
-                <div className="rounded-2xl border border-lila/50 bg-nit-2 p-5 text-sm">
+                <div className="rounded-2xl border border-bitxo/50 bg-tinta-2 p-5 text-sm">
                   <p className="font-semibold">La transcripció automàtica encara no està activada.</p>
                   <p className="mt-1 text-boira">
                     Mentrestant, pots provar l&apos;editor amb uns subtítols d&apos;exemple.
@@ -285,7 +285,7 @@ export function Editor() {
                       setCues(demoCues(duration, style.maxWords), false);
                       setPhase("edit");
                     }}
-                    className="mt-3 rounded-full bg-lila px-4 py-2 font-semibold text-white"
+                    className="mt-3 rounded-full bg-bitxo px-4 py-2 font-semibold text-white"
                   >
                     Prova amb subtítols d&apos;exemple
                   </button>
@@ -329,16 +329,16 @@ export function Editor() {
           )}
 
           {phase === "working" && (
-            <div className="rounded-2xl border border-linia bg-nit-2 p-6" role="status" aria-live="polite">
+            <div className="rounded-2xl border border-linia bg-tinta-2 p-6" role="status" aria-live="polite">
               <h2 className="font-display text-lg font-semibold">Escoltant el vídeo…</h2>
               <p className="mt-2 text-sm text-boira">
                 {progress?.stage === "transcribing"
                   ? `Transcrivint: ${progress.done} de ${progress.total} trossos`
                   : "Traient l'àudio del vídeo"}
               </p>
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-nit-3">
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-tinta-3">
                 <div
-                  className="h-full rounded-full bg-llima transition-all"
+                  className="h-full rounded-full bg-mel transition-all"
                   style={{
                     width:
                       progress?.stage === "transcribing"
@@ -352,7 +352,7 @@ export function Editor() {
 
           {phase === "edit" && (
             <>
-              <div className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-nit-2 p-1">
+              <div className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-tinta-2 p-1">
                 {(["text", "style"] as const).map((t) => (
                   <button
                     key={t}
@@ -360,7 +360,7 @@ export function Editor() {
                     onClick={() => setTab(t)}
                     aria-pressed={tab === t}
                     className={`rounded-full py-2 text-sm font-semibold ${
-                      tab === t ? "bg-white text-nit" : "text-boira hover:text-white"
+                      tab === t ? "bg-white text-tinta" : "text-boira hover:text-white"
                     }`}
                   >
                     {t === "text" ? "Text" : "Estil"}
@@ -388,16 +388,16 @@ export function Editor() {
       </div>
 
       {exporting && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-nit/85 p-6 backdrop-blur" role="dialog" aria-modal="true" aria-labelledby="export-title">
-          <div className="w-full max-w-md rounded-3xl border border-linia bg-nit-2 p-7 text-center">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-tinta/85 p-6 backdrop-blur" role="dialog" aria-modal="true" aria-labelledby="export-title">
+          <div className="w-full max-w-md rounded-3xl border border-linia bg-tinta-2 p-7 text-center">
             <h2 id="export-title" className="font-display text-xl font-bold">
               Cremant els subtítols…
             </h2>
             <p className="mt-2 text-sm text-boira">
               Es fa al teu dispositiu i tarda el mateix que dura el vídeo. No canviïs de pestanya mentrestant.
             </p>
-            <div className="mt-6 h-3 overflow-hidden rounded-full bg-nit-3">
-              <div className="h-full bg-llima transition-all" style={{ width: `${Math.round(exporting.fraction * 100)}%` }} />
+            <div className="mt-6 h-3 overflow-hidden rounded-full bg-tinta-3">
+              <div className="h-full bg-mel transition-all" style={{ width: `${Math.round(exporting.fraction * 100)}%` }} />
             </div>
             <p className="mt-2 font-mono text-sm">{Math.round(exporting.fraction * 100)}%</p>
             <button

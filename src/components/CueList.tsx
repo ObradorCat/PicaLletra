@@ -60,7 +60,7 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
         <button
           type="button"
           onClick={() => addAfter(-1)}
-          className="mt-4 rounded-full bg-llima px-5 py-2.5 text-sm font-bold text-nit"
+          className="mt-4 rounded-full bg-mel px-5 py-2.5 text-sm font-bold text-tinta"
         >
           Afegeix el primer
         </button>
@@ -72,7 +72,7 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mb-2 flex items-center justify-between text-xs text-boira">
         <span>
-          {cues.length} subtítols · <kbd className="rounded bg-nit-3 px-1">Enter</kbd> divideix al cursor
+          {cues.length} subtítols · <kbd className="rounded bg-tinta-3 px-1">Enter</kbd> divideix al cursor
         </span>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
@@ -87,14 +87,14 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
               key={cue.id}
               data-id={cue.id}
               className={`rounded-xl border p-3 transition-colors ${
-                active ? "border-llima bg-nit-3" : "border-linia bg-nit-2"
+                active ? "border-mel bg-tinta-3" : "border-linia bg-tinta-2"
               }`}
             >
               <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => onSeek(cue.start)}
-                  className="rounded-md bg-nit-3 px-2 py-1 font-bold text-llima hover:bg-linia"
+                  className="rounded-md bg-tinta-3 px-2 py-1 font-bold text-mel hover:bg-linia"
                   aria-label={`Reprodueix des del subtítol ${i + 1}`}
                 >
                   ▶ {i + 1}
@@ -126,7 +126,7 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
                     split(i, e.currentTarget.selectionStart);
                   }
                 }}
-                className="w-full resize-none rounded-lg bg-transparent px-1 text-base leading-snug text-white outline-none focus:bg-nit"
+                className="w-full resize-none rounded-lg bg-transparent px-1 text-base leading-snug text-white outline-none focus:bg-tinta"
                 aria-label={`Text del subtítol ${i + 1}`}
               />
             </li>
@@ -152,7 +152,7 @@ function TimeInput({ label, value, onCommit }: { label: string; value: number; o
         setDraft(null);
       }}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-      className="w-[4.6rem] rounded-md bg-nit px-1.5 py-1 font-mono text-xs text-white tabular-nums"
+      className="w-[4.6rem] rounded-md bg-tinta px-1.5 py-1 font-mono text-xs text-white tabular-nums"
     />
   );
 }
