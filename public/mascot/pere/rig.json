@@ -1,211 +1,132 @@
 {
   "character": "En Pere",
-  "viewBox": "120 0 760 760",
-  "convention": "Esquerra/dreta des del punt de vista d'en Pere. Pivots en coordenades del viewBox. Rotació en graus; positiu = sentit horari.",
-  "restPose": {
-    "pere-root": 0,
-    "body": 0,
-    "torso": 0,
-    "hoodie-strings": 0,
-    "neck": 0,
-    "head": 0,
-    "earring": 0,
-    "hair": 0,
-    "arm-upper-left": 0,
-    "arm-lower-left": 0,
-    "hand-left": 0,
-    "phone": 0
+  "source": "design/mascota-pere/retalls/saluda.png (+ riu.png, pensa.png per a la cara)",
+  "viewBox": "140 0 640 650",
+  "convention": "Esquerra/dreta des del punt de vista d'en Pere (l'arracada és a la seva orella dreta). Pivots en coordenades del viewBox; rotació en graus, positiu = sentit horari. No reflectir.",
+  "hierarchy": {
+    "pere-root": [
+      "body"
+    ],
+    "body": [
+      "torso",
+      "arm-left-wave",
+      "head"
+    ],
+    "head": [
+      "face"
+    ],
+    "face": [
+      "eyes",
+      "brows",
+      "mouth"
+    ]
   },
-  "parts": [
-    {
-      "id": "pere-root",
-      "parent": null,
-      "pivot": [
-        450.0,
-        760.0
+  "pivots": {
+    "pere-root": [
+      450,
+      640
+    ],
+    "body": [
+      450,
+      640
+    ],
+    "torso": [
+      450,
+      640
+    ],
+    "head": [
+      470,
+      452
+    ],
+    "arm-left-wave": [
+      612,
+      540
+    ],
+    "mouth": [
+      506.5,
+      317.5
+    ],
+    "eye-right": [
+      430.1,
+      272.5
+    ],
+    "eye-left": [
+      545.8,
+      254.2
+    ],
+    "brow-left": [
+      531.0,
+      189.9
+    ],
+    "brow-right": [
+      409.7,
+      207.5
+    ]
+  },
+  "limits": {
+    "head": {
+      "rotation": [
+        -4,
+        4
       ],
-      "rotationLimits": null
-    },
-    {
-      "id": "body",
-      "parent": "pere-root",
-      "pivot": [
-        450.0,
-        760.0
-      ],
-      "rotationLimits": [
-        -3,
-        3
+      "y": [
+        -6,
+        4
       ]
     },
-    {
-      "id": "torso",
-      "parent": "body",
-      "pivot": [
-        450.0,
-        700.0
-      ],
-      "rotationLimits": [
-        -3,
-        3
+    "torso": {
+      "scaleY": [
+        1,
+        1.015
       ]
     },
-    {
-      "id": "hoodie-strings",
-      "parent": "torso",
-      "pivot": [
-        452.0,
-        540.0
-      ],
-      "rotationLimits": null
+    "eye-right": {
+      "scaleY": [
+        0.08,
+        1
+      ]
     },
-    {
-      "id": "neck",
-      "parent": "body",
-      "pivot": [
-        452.0,
-        470.0
-      ],
-      "rotationLimits": null
+    "eye-left": {
+      "scaleY": [
+        0.08,
+        1
+      ]
     },
-    {
-      "id": "head",
-      "parent": "body",
-      "pivot": [
-        452.0,
-        462.0
+    "brow-right": {
+      "y": [
+        -8,
+        4
       ],
-      "rotationLimits": [
+      "rotation": [
         -12,
         12
       ]
     },
-    {
-      "id": "ear-right",
-      "parent": "head",
-      "pivot": null,
-      "rotationLimits": null
-    },
-    {
-      "id": "earring",
-      "parent": "head",
-      "pivot": [
-        334.0,
-        408.0
-      ],
-      "rotationLimits": [
-        -25,
-        25
-      ]
-    },
-    {
-      "id": "cheeks",
-      "parent": "head",
-      "pivot": null,
-      "rotationLimits": null
-    },
-    {
-      "id": "face",
-      "parent": "head",
-      "pivot": null,
-      "rotationLimits": null
-    },
-    {
-      "id": "eyes",
-      "parent": "face",
-      "pivot": null,
-      "rotationLimits": null
-    },
-    {
-      "id": "brows",
-      "parent": "face",
-      "pivot": null,
-      "rotationLimits": null
-    },
-    {
-      "id": "mouths",
-      "parent": "face",
-      "pivot": null,
-      "rotationLimits": null
-    },
-    {
-      "id": "hair",
-      "parent": "head",
-      "pivot": [
-        452.0,
-        300.0
-      ],
-      "rotationLimits": [
-        -4,
+    "brow-left": {
+      "y": [
+        -8,
         4
-      ]
-    },
-    {
-      "id": "arm-upper-left",
-      "parent": "body",
-      "pivot": [
-        602.0,
-        548.0
       ],
-      "rotationLimits": [
-        -150,
-        20
-      ]
-    },
-    {
-      "id": "arm-lower-left",
-      "parent": "arm-upper-left",
-      "pivot": [
-        702.0,
-        700.0
-      ],
-      "rotationLimits": [
-        -30,
-        140
-      ]
-    },
-    {
-      "id": "hand-left",
-      "parent": "arm-lower-left",
-      "pivot": [
-        652.0,
-        628.0
-      ],
-      "rotationLimits": [
-        -35,
-        35
-      ]
-    },
-    {
-      "id": "phone",
-      "parent": "hand-left",
-      "pivot": [
-        614.0,
-        560.0
-      ],
-      "rotationLimits": [
-        -10,
-        10
+      "rotation": [
+        -12,
+        12
       ]
     }
-  ],
-  "face": {
+  },
+  "restPose": "tots els valors a 0 / escala 1; cara: eyes-open, mouth-smile",
+  "replacements": {
     "eyes": [
       "eyes-open",
-      "eyes-closed",
       "eyes-happy"
-    ],
-    "brows": [
-      "brows-neutral",
-      "brows-happy",
-      "brows-worried"
     ],
     "mouth": [
       "mouth-smile",
-      "mouth-rest",
-      "mouth-talk-01",
-      "mouth-talk-02",
-      "mouth-o"
+      "mouth-talk",
+      "mouth-laugh",
+      "mouth-small"
     ]
-  }
+  },
+  "pending": [
+    "arm-left-wave és el braç oficial sencer (saluda); caldrà partir-lo en braç/avantbraç/mà per al gest de saludar"
+  ]
 }

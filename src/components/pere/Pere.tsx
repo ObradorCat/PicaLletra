@@ -1,92 +1,82 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { gsap } from "gsap";
-
+import { gsap } from "gsap";
 import {
   applyPivots,
   createIdle,
   DEFAULT_FACE,
   resetRig,
   setFace,
-  setPose,
+  setHeadTilt,
   type FaceState,
-  type Pose,
 } from "@/lib/pere/rig";
 
 type Props = {
   /** Contingut de public/mascot/pere/model/pere-master.svg */
   svg: string;
-  /** "idle" anima en Pere; "static" el deixa quiet (p. ex. per a proves del rig). */
+  /** "idle" anima en Pere; "static" el deixa quiet amb la cara i la inclinació indicades. */
   mode?: "idle" | "static";
   paused?: boolean;
   speed?: number;
+  /** Si es dona (segons), l'animació s'atura en aquest instant. Serveix per revisar fotogrames. */
+  seek?: number;
   face?: Partial<FaceState>;
-  pose?: Pose;
+  headTilt?: number;
   /** Mostra els punts de gir (només per a la previsualització). */
   showPivots?: boolean;
   className?: string;
 };
-
-function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 export function Pere({
   svg,
   mode = "idle",
   paused = false,
   speed = 1,
+  seek,
   face,
-  pose,
+  headTilt = 0,
   showPivots = false,
   className,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
-  const fullFace: FaceState = { ...DEFAULT_FACE, ...face };
-  const faceKey = `${fullFace.eyes}|${fullFace.brows}|${fullFace.mouth}`;
+  const full: FaceState = { ...DEFAULT_FACE, ...face };
+  const faceKey = `${full.eyes}|${full.brows}|${full.mouth}`;
 
-  // Munta el rig i l'animació.
   useEffect(() => {
     const root = host.current?.querySelector("svg");
     if (!root) return;
     applyPivots(root);
     resetRig(root);
-    setFace(root, fullFace);
-    if (pose) setPose(root, pose);
-    if (mode !== "idle") return;
+    setFace(root, full);
 
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const start = () => {
-      tl.current?.kill();
-      resetRig(root);
-      setFace(root, fullFace);
-      // Amb moviment reduït en Pere es queda quiet (sense respiració ni parpellejos).
-      tl.current = prefersReducedMotion() ? null : createIdle(root, fullFace);
-    };
-    start();
-    media.addEventListener("change", start);
-    return () => {
-      media.removeEventListener("change", start);
-      tl.current?.kill();
-      tl.current = null;
-    };
+    if (mode !== "idle") {
+      setHeadTilt(root, headTilt);
+      return;
+    }
+    // Amb «reduir el moviment», en Pere es queda quiet (gsap.matchMedia ho reverteix sol).
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      tl.current = createIdle(root);
+      return () => {
+        tl.current = null;
+        resetRig(root);
+        setFace(root, full);
+      };
+    });
+    return () => mm.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, faceKey, pose && JSON.stringify(pose)]);
+  }, [mode, faceKey, mode === "static" ? headTilt : 0]);
 
   useEffect(() => {
-    tl.current?.paused(paused);
-  }, [paused, faceKey, mode]);
+    const t = tl.current;
+    if (!t) return;
+    t.timeScale(speed);
+    if (seek !== undefined) t.pause(seek);
+    else t.paused(paused);
+  }, [paused, speed, seek, faceKey, mode]);
 
-  useEffect(() => {
-    tl.current?.timeScale(speed);
-  }, [speed, faceKey, mode]);
-
-  // Punts de gir visibles per revisar el rig.
   useEffect(() => {
     const root = host.current?.querySelector("svg");
     if (!root) return;
@@ -95,21 +85,13 @@ export function Pere({
     const ns = "http://www.w3.org/2000/svg";
     const layer = document.createElementNS(ns, "g");
     layer.id = "pere-pivots";
-    root.querySelectorAll<SVGGElement>("g[data-part][data-pivot]").forEach((g) => {
+    root.querySelectorAll<SVGGElement>("[data-pivot]").forEach((g) => {
+      if (g.style.display === "none") return;
       const [x, y] = (g.dataset.pivot ?? "0 0").split(" ").map(Number);
-      const m = g.getCTM();
-      const r = root.getCTM();
-      let px = x;
-      let py = y;
-      if (m && r) {
-        const pt = new DOMPoint(x, y).matrixTransform(r.inverse().multiply(m));
-        px = pt.x;
-        py = pt.y;
-      }
       const c = document.createElementNS(ns, "circle");
-      c.setAttribute("cx", String(px));
-      c.setAttribute("cy", String(py));
-      c.setAttribute("r", "7");
+      c.setAttribute("cx", String(x));
+      c.setAttribute("cy", String(y));
+      c.setAttribute("r", "6");
       c.setAttribute("fill", "#FFC531");
       c.setAttribute("stroke", "#1B1410");
       c.setAttribute("stroke-width", "3");
@@ -125,7 +107,7 @@ export function Pere({
     <div
       ref={host}
       className={className}
-      // L'SVG és un fitxer nostre del repositori (no contingut d'usuaris).
+      // L'SVG és un fitxer nostre del repositori, no contingut d'usuaris.
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 0 760 760"><g id="phone" data-part="phone" data-pivot="614 560">
-          <g transform="rotate(-8 614 546)">
-          <rect x="576" y="472" width="76" height="140" rx="16" fill="#2A201C" stroke="#1B1410" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" />
-          <circle cx="598" cy="498" r="8" fill="#FF4A1C" />
-          <circle cx="598" cy="524" r="5" fill="#4A3A33" />
-          </g>
-        </g>
-        </svg>

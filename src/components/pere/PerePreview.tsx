@@ -2,43 +2,30 @@
 
 import { useEffect, useState } from "react";
 import { Pere } from "@/components/pere/Pere";
-import {
-  DEFAULT_FACE,
-  FACE_GROUPS,
-  JOINTS,
-  type FaceState,
-  type JointId,
-  type Pose,
-} from "@/lib/pere/rig";
+import { DEFAULT_FACE, FACE_OPTIONS, IDLE_DURATION, type FaceState } from "@/lib/pere/rig";
 
-const FACE_LABELS: Record<string, string> = {
+const LABELS: Record<string, string> = {
   "eyes-open": "Oberts",
   "eyes-closed": "Tancats",
-  "eyes-happy": "Contents",
+  "eyes-happy": "Riu",
   "brows-neutral": "Normals",
-  "brows-happy": "Alçades",
-  "brows-worried": "Preocupades",
+  "brows-up": "Alçades",
+  "brows-frown": "Arrufades",
   "mouth-smile": "Somriure",
-  "mouth-rest": "Repòs",
-  "mouth-talk-01": "Parla 1",
-  "mouth-talk-02": "Parla 2",
-  "mouth-o": "O",
+  "mouth-talk": "Parla",
+  "mouth-laugh": "Riu",
+  "mouth-small": "Dubte",
 };
 
-const GROUP_LABELS: Record<keyof FaceState, string> = {
-  eyes: "Ulls",
-  brows: "Celles",
-  mouth: "Boca",
-};
-
-const WAVE_TEST: Pose = { "arm-upper-left": -85, "arm-lower-left": 120, "hand-left": 0 };
+const GROUPS: Record<keyof FaceState, string> = { eyes: "Ulls", brows: "Celles", mouth: "Boca" };
 
 export function PerePreview({ svg }: { svg: string }) {
   const [mode, setMode] = useState<"idle" | "static">("idle");
   const [paused, setPaused] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [seek, setSeek] = useState<number | undefined>(undefined);
   const [face, setFace] = useState<FaceState>(DEFAULT_FACE);
-  const [pose, setPose] = useState<Pose>({});
+  const [tilt, setTilt] = useState(0);
   const [pivots, setPivots] = useState(false);
   const [reduced, setReduced] = useState(false);
 
@@ -54,11 +41,32 @@ export function PerePreview({ svg }: { svg: string }) {
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <h1 className="font-display text-4xl text-paper sm:text-5xl">En Pere · prova d&apos;animació</h1>
       <p className="mt-2 max-w-2xl font-semibold text-paper">
-        Primer pas: el model per peces, l&apos;esquelet i l&apos;animació de repòs. Compara&apos;l amb la
-        referència oficial.
+        Model tret directament del dibuix oficial, tallat per peces. Compara&apos;l amb la referència.
       </p>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <section className="pl-card order-first p-4 md:order-none" aria-labelledby="anim-title">
+          <h2 id="anim-title" className="text-lg font-bold">
+            {mode === "idle" ? "En Pere en repòs" : "Cares i rig"}
+          </h2>
+          <Pere
+            svg={svg}
+            mode={mode}
+            paused={paused}
+            speed={speed}
+            seek={seek}
+            face={face}
+            headTilt={tilt}
+            showPivots={pivots}
+            className="mt-3 aspect-[640/650] w-full [&>svg]:h-full [&>svg]:w-full"
+          />
+          {reduced && (
+            <p className="mt-2 rounded-lg bg-mel px-3 py-2 text-sm font-semibold">
+              Tens activat «reduir el moviment»: en Pere es queda quiet.
+            </p>
+          )}
+        </section>
+
         <section className="pl-card p-4" aria-labelledby="ref-title">
           <h2 id="ref-title" className="text-lg font-bold">Referència oficial</h2>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -78,27 +86,6 @@ export function PerePreview({ svg }: { svg: string }) {
             height={303}
           />
         </section>
-
-        <section className="pl-card order-first p-4 md:order-none" aria-labelledby="anim-title">
-          <h2 id="anim-title" className="text-lg font-bold">
-            {mode === "idle" ? "En Pere en repòs (idle)" : "Prova del rig"}
-          </h2>
-          <Pere
-            svg={svg}
-            mode={mode}
-            paused={paused}
-            speed={speed}
-            face={face}
-            pose={mode === "static" ? pose : undefined}
-            showPivots={pivots}
-            className="mt-3 aspect-square w-full [&>svg]:h-full [&>svg]:w-full"
-          />
-          {reduced && (
-            <p className="mt-2 rounded-lg bg-mel px-3 py-2 text-sm font-semibold">
-              Tens activat «reduir el moviment»: en Pere es queda quiet.
-            </p>
-          )}
-        </section>
       </div>
 
       <section className="pl-card mt-6 grid gap-5 p-5" aria-label="Controls">
@@ -108,7 +95,7 @@ export function PerePreview({ svg }: { svg: string }) {
             Repòs
           </button>
           <button type="button" className="pl-chip" aria-pressed={mode === "static"} onClick={() => setMode("static")}>
-            Prova del rig
+            Cares i rig
           </button>
           <button type="button" className="pl-chip" aria-pressed={pivots} onClick={() => setPivots((v) => !v)}>
             Punts de gir
@@ -116,48 +103,59 @@ export function PerePreview({ svg }: { svg: string }) {
         </div>
 
         {mode === "idle" ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="w-20 font-bold">Temps</span>
-            <button type="button" className="pl-btn" onClick={() => setPaused((p) => !p)}>
-              {paused ? "Reprèn" : "Pausa"}
-            </button>
-            {[0.5, 1, 2].map((s) => (
-              <button key={s} type="button" className="pl-chip" aria-pressed={speed === s} onClick={() => setSpeed(s)}>
-                {s}×
+          <div className="grid gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="w-20 font-bold">Temps</span>
+              <button
+                type="button"
+                className="pl-btn"
+                onClick={() => {
+                  setSeek(undefined);
+                  setPaused((p) => !p);
+                }}
+              >
+                {paused || seek !== undefined ? "Reprèn" : "Pausa"}
               </button>
-            ))}
+              {[0.5, 1, 2].map((s) => (
+                <button key={s} type="button" className="pl-chip" aria-pressed={speed === s} onClick={() => setSpeed(s)}>
+                  {s}×
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center gap-3">
+              <span className="w-20 font-bold">Fotograma</span>
+              <input
+                type="range"
+                min={0}
+                max={IDLE_DURATION}
+                step={0.01}
+                value={seek ?? 0}
+                onChange={(e) => setSeek(Number(e.target.value))}
+                className="w-full accent-[#FF4A1C]"
+              />
+              <span className="w-14 text-right tabular-nums">{(seek ?? 0).toFixed(2)} s</span>
+            </label>
           </div>
         ) : (
-          <div className="grid gap-3">
-            {(Object.keys(JOINTS) as JointId[]).map((id) => (
-              <label key={id} className="flex items-center gap-3">
-                <span className="w-20 font-bold">{JOINTS[id].label}</span>
-                <input
-                  type="range"
-                  min={JOINTS[id].min}
-                  max={JOINTS[id].max}
-                  value={pose[id] ?? 0}
-                  onChange={(e) => setPose((p) => ({ ...p, [id]: Number(e.target.value) }))}
-                  className="w-full accent-[#FF4A1C]"
-                />
-                <span className="w-12 text-right tabular-nums">{pose[id] ?? 0}°</span>
-              </label>
-            ))}
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="pl-btn" onClick={() => setPose({})}>
-                Pose neutra
-              </button>
-              <button type="button" className="pl-btn pl-btn-mel" onClick={() => setPose(WAVE_TEST)}>
-                Braç amunt (prova)
-              </button>
-            </div>
-          </div>
+          <label className="flex items-center gap-3">
+            <span className="w-20 font-bold">Cap</span>
+            <input
+              type="range"
+              min={-4}
+              max={4}
+              step={0.5}
+              value={tilt}
+              onChange={(e) => setTilt(Number(e.target.value))}
+              className="w-full accent-[#FF4A1C]"
+            />
+            <span className="w-12 text-right tabular-nums">{tilt}°</span>
+          </label>
         )}
 
-        {(Object.keys(FACE_GROUPS) as (keyof FaceState)[]).map((group) => (
+        {(Object.keys(FACE_OPTIONS) as (keyof FaceState)[]).map((group) => (
           <div key={group} className="flex flex-wrap items-center gap-2">
-            <span className="w-20 font-bold">{GROUP_LABELS[group]}</span>
-            {FACE_GROUPS[group].map((id) => (
+            <span className="w-20 font-bold">{GROUPS[group]}</span>
+            {FACE_OPTIONS[group].map((id) => (
               <button
                 key={id}
                 type="button"
@@ -165,7 +163,7 @@ export function PerePreview({ svg }: { svg: string }) {
                 aria-pressed={face[group] === id}
                 onClick={() => setFace((f) => ({ ...f, [group]: id }))}
               >
-                {FACE_LABELS[id]}
+                {LABELS[id]}
               </button>
             ))}
           </div>
@@ -178,7 +176,7 @@ export function PerePreview({ svg }: { svg: string }) {
           {[64, 120, 200].map((size) => (
             <div key={size} className="text-center text-sm font-semibold">
               <div style={{ width: size, height: size }}>
-                <Pere svg={svg} face={face} className="h-full w-full [&>svg]:h-full [&>svg]:w-full" />
+                <Pere svg={svg} className="h-full w-full [&>svg]:h-full [&>svg]:w-full" />
               </div>
               <span>{size} px</span>
             </div>
