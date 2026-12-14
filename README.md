@@ -1,3 +1,43 @@
 # Picalletra
 
-Subtítols en català per a creadors de contingut.
+Subtítols en català per a creadors de contingut. Puges el vídeo, Picalletra l'escolta, t'escriu els
+subtítols paraula a paraula, els retoques, els vesteixes i exportes el vídeo amb els subtítols posats
+(o el fitxer `.srt`). Sense marca d'aigua.
+
+## Què fa aquesta primera versió
+
+- **Pujar un vídeo** (arrossegant-lo o triant-lo). El vídeo no surt del dispositiu: només se n'envia l'àudio.
+- **Transcripció en català** amb Whisper (via Groq). L'àudio es treu al navegador, es passa a 16 kHz i
+  es talla en trossos d'~1 minut pels silencis, així cada petició és petita.
+- **Editor de text**: corregir paraules, canviar temps, dividir (tecla Enter al cursor), unir, afegir,
+  esborrar i desfer.
+- **Estils**: 5 estils ràpids (Picalletra, Lila, Titular, Clàssic, Retolador), font, mida, majúscules,
+  colors, paraula que sona (color, caixa o salt), contorn, ombra, fons i posició.
+- **Exportar**: `.srt`, `.vtt` i **vídeo amb els subtítols cremats**, fet al dispositiu (MP4 a Chrome i
+  Safari; WebM en navegadors que no poden fer MP4).
+- Es **desa sol** al navegador: si tornes a obrir el mateix vídeo, pots continuar on ho havies deixat.
+
+Encara no hi ha comptes d'usuari, límit de minuts ni Premium: això vindrà amb Supabase.
+
+## Per provar-ho a l'ordinador
+
+Cal tenir [Node.js](https://nodejs.org) 20 o més nou.
+
+```bash
+npm install
+cp .env.example .env.local   # i hi poses la clau de Groq, si en tens
+npm run dev
+```
+
+I obres http://localhost:3000.
+
+## Per a qui programa
+
+- Next.js 16 (App Router) + Tailwind 4, TypeScript.
+- `src/lib/audio.ts`: extracció d'àudio, tall pels silencis i WAV.
+- `src/lib/transcribe.ts` + `src/app/api/transcribe/route.ts`: transcripció per trossos.
+- `src/lib/cues.ts`: agrupar paraules en subtítols, dividir, unir, temps de cada paraula.
+- `src/lib/render.ts`: dibuixa els subtítols en un canvas. El fan servir la vista prèvia i l'exportació,
+  així el que es veu és el que s'exporta.
+- `src/lib/exportVideo.ts`: crema els subtítols amb canvas + MediaRecorder.
+- Proves: `npm test` (Vitest).
