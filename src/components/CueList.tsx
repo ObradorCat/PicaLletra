@@ -55,12 +55,12 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
 
   if (!cues.length) {
     return (
-      <div className="rounded-2xl border border-dashed border-linia p-8 text-center text-boira">
+      <div className="rounded-2xl border-2 border-dashed border-tinta p-8 text-center text-tinta/70">
         <p>No hi ha cap subtítol.</p>
         <button
           type="button"
           onClick={() => addAfter(-1)}
-          className="mt-4 rounded-full bg-llima px-5 py-2.5 text-sm font-bold text-nit"
+          className="pl-btn pl-btn-mel mt-4"
         >
           Afegeix el primer
         </button>
@@ -70,9 +70,9 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mb-2 flex items-center justify-between text-xs text-boira">
+      <div className="mb-2 flex items-center justify-between text-xs text-tinta/70">
         <span>
-          {cues.length} subtítols · <kbd className="rounded bg-nit-3 px-1">Enter</kbd> divideix al cursor
+          {cues.length} subtítols · <kbd className="rounded bg-crema-2 px-1">Enter</kbd> divideix al cursor
         </span>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
@@ -86,23 +86,23 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
             <li
               key={cue.id}
               data-id={cue.id}
-              className={`rounded-xl border p-3 transition-colors ${
-                active ? "border-llima bg-nit-3" : "border-linia bg-nit-2"
+              className={`rounded-2xl border-2 border-tinta p-3 transition-colors ${
+                active ? "bg-mel shadow-[3px_3px_0_#1B1410]" : "bg-white"
               }`}
             >
               <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => onSeek(cue.start)}
-                  className="rounded-md bg-nit-3 px-2 py-1 font-bold text-llima hover:bg-linia"
+                  className="rounded-full bg-tinta px-2.5 py-1 font-bold text-paper hover:bg-tinta-3"
                   aria-label={`Reprodueix des del subtítol ${i + 1}`}
                 >
                   ▶ {i + 1}
                 </button>
                 <TimeInput label="Inici" value={cue.start} onCommit={(v) => update(cue.id, { start: v })} />
-                <span className="text-boira">→</span>
+                <span className="text-tinta/70">→</span>
                 <TimeInput label="Final" value={cue.end} onCommit={(v) => update(cue.id, { end: v })} />
-                {cue.end <= cue.start && <span className="text-red-400">El final ha de ser després de l&apos;inici</span>}
+                {cue.end <= cue.start && <span className="font-semibold text-[#A3200A]">El final ha de ser després de l&apos;inici</span>}
                 <div className="ml-auto flex gap-1">
                   <IconButton label="Uneix amb el següent" onClick={() => mergeNext(i)} disabled={i === cues.length - 1}>
                     ⤓
@@ -126,7 +126,7 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
                     split(i, e.currentTarget.selectionStart);
                   }
                 }}
-                className="w-full resize-none rounded-lg bg-transparent px-1 text-base leading-snug text-white outline-none focus:bg-nit"
+                className="w-full resize-none rounded-lg bg-transparent px-1 text-base leading-snug text-tinta outline-none focus:bg-white"
                 aria-label={`Text del subtítol ${i + 1}`}
               />
             </li>
@@ -152,7 +152,7 @@ function TimeInput({ label, value, onCommit }: { label: string; value: number; o
         setDraft(null);
       }}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-      className="w-[4.6rem] rounded-md bg-nit px-1.5 py-1 font-mono text-xs text-white tabular-nums"
+      className="w-[4.6rem] rounded-md border-2 border-tinta bg-white px-1.5 py-1 font-mono text-xs text-tinta tabular-nums"
     />
   );
 }
@@ -175,7 +175,7 @@ function IconButton({
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className="grid h-7 w-7 place-items-center rounded-md text-boira hover:bg-linia hover:text-white disabled:opacity-30"
+      className="grid h-7 w-7 place-items-center rounded-md text-tinta/70 hover:bg-crema-2 hover:text-tinta disabled:opacity-30"
     >
       {children}
     </button>

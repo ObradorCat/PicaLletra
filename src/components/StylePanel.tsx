@@ -29,7 +29,7 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
               key={p.id}
               type="button"
               onClick={() => onChange({ ...p.style, maxWords: style.maxWords })}
-              className="flex h-16 items-center justify-center rounded-xl border border-linia bg-black/60 px-2 hover:border-lila"
+              className="flex h-16 items-center justify-center rounded-2xl border-2 border-tinta bg-tinta px-2 hover:shadow-[3px_3px_0_#1B1410]"
             >
               <span
                 style={{
@@ -58,7 +58,7 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
           <select
             value={style.font}
             onChange={(e) => set("font", e.target.value as FontKey)}
-            className="w-full rounded-lg border border-linia bg-nit px-3 py-2 text-sm"
+            className="w-full rounded-lg border-2 border-tinta bg-white px-3 py-2 text-sm"
           >
             {(Object.keys(FONTS) as FontKey[]).map((k) => (
               <option key={k} value={k}>
@@ -73,15 +73,15 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
       </Section>
 
       <Section title="Paraula que sona">
-        <div className="grid grid-cols-4 gap-1 rounded-xl bg-nit p-1">
+        <div className="grid grid-cols-4 gap-1 rounded-full border-2 border-tinta bg-white p-1">
           {HIGHLIGHTS.map((h) => (
             <button
               key={h.id}
               type="button"
               onClick={() => set("highlight", h.id)}
               aria-pressed={style.highlight === h.id}
-              className={`rounded-lg py-2 text-sm font-medium ${
-                style.highlight === h.id ? "bg-lila text-white" : "text-boira hover:text-white"
+              className={`rounded-full py-2 text-sm font-semibold ${
+                style.highlight === h.id ? "bg-mel" : "hover:bg-crema-2"
               }`}
             >
               {h.label}
@@ -125,11 +125,11 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
         <button
           type="button"
           onClick={() => onRegroup(style.maxWords)}
-          className="w-full rounded-lg border border-linia px-3 py-2 text-sm hover:border-llima"
+          className="pl-btn w-full text-sm"
         >
           Torna a tallar els subtítols amb {style.maxWords} paraules
         </button>
-        <p className="text-xs text-boira">Es manté el text que hagis corregit, però es refan els talls.</p>
+        <p className="text-xs text-tinta/70">Es manté el text que hagis corregit, però es refan els talls.</p>
       </Section>
     </div>
   );
@@ -138,7 +138,7 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-boira">{title}</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-tinta/70">{title}</h3>
       {children}
     </section>
   );
@@ -173,7 +173,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   return (
     <label className="flex items-center justify-between text-sm">
       <span>{label}</span>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 accent-[#C6F432]" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 accent-[#1B1410]" />
     </label>
   );
 }
@@ -186,7 +186,7 @@ function ColorRow({ label, value, onChange }: { label: string; value: string; on
         type="color"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-8 w-14 cursor-pointer rounded border border-linia bg-transparent"
+        className="h-8 w-14 cursor-pointer rounded border border-tinta bg-transparent"
       />
     </label>
   );

@@ -1,13 +1,28 @@
 import {
   Anton,
   Bebas_Neue,
+  Instrument_Sans,
   Inter,
   Montserrat,
   Permanent_Marker,
+  Shrikhand,
   Unbounded,
 } from "next/font/google";
 
 // Fonts de la marca (interfície)
+export const shrikhand = Shrikhand({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--font-shrikhand",
+});
+
+export const instrument = Instrument_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-instrument",
+});
+
+// Fonts extra per als subtítols
 export const unbounded = Unbounded({
   subsets: ["latin"],
   weight: ["400", "600", "800"],
@@ -20,7 +35,6 @@ export const inter = Inter({
   variable: "--font-inter",
 });
 
-// Fonts extra per als subtítols
 export const anton = Anton({
   subsets: ["latin"],
   weight: "400",
@@ -45,6 +59,6 @@ export const marker = Permanent_Marker({
   variable: "--font-marker",
 });
 
-export const fontVariables = [unbounded, inter, anton, montserrat, bebas, marker]
+export const fontVariables = [shrikhand, instrument, unbounded, inter, anton, montserrat, bebas, marker]
   .map((f) => f.variable)
   .join(" ");

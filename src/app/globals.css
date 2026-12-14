@@ -1,44 +1,157 @@
 @import "tailwindcss";
 
+/* Marca Picalletra (estil de l'app: vermell, targetes crema, contorns i ombres dures). */
 :root {
-  --nit: #0e0b1f;
-  --llima: #c6f432;
-  --lila: #7b5cff;
+  --tinta: #1b1410;
+  --bitxo: #ff4a1c;
+  --mel: #ffc531;
+  --paper: #fff3e2;
 }
 
 @theme inline {
-  --color-nit: #0e0b1f;
-  --color-nit-2: #17132e;
-  --color-nit-3: #221c40;
-  --color-linia: #342c5c;
-  --color-boira: #b9b3d6;
-  --color-llima: #c6f432;
-  --color-lila: #7b5cff;
-  --color-lila-clar: #a891ff;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-unbounded), var(--font-inter), sans-serif;
+  --color-tinta: #1b1410;
+  --color-tinta-2: #2a201b;
+  --color-tinta-3: #3a2e27;
+  --color-linia: #4e4540;
+  --color-boira: #e9dccb;
+  --color-bitxo: #ff4a1c;
+  --color-mel: #ffc531;
+  --color-paper: #fff3e2;
+  --color-crema-2: #f7e2c2;
+  --color-cua: #1b6b3a;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-display: var(--font-shrikhand), Georgia, serif;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  background: var(--nit);
-  color: #fff;
+  background: var(--bitxo);
+  color: var(--tinta);
   font-family: var(--font-sans);
 }
 
+/* Peces de l'estil de l'app */
+@layer components {
+  .pl-card {
+    background: var(--paper);
+    border: 3px solid var(--tinta);
+    border-radius: 24px;
+    box-shadow: 4px 4px 0 var(--tinta);
+  }
+  .pl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border: 3px solid var(--tinta);
+    border-radius: 999px;
+    padding: 0.5rem 1.25rem;
+    font-weight: 700;
+    background: var(--paper);
+    color: var(--tinta);
+    box-shadow: 3px 3px 0 var(--tinta);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .pl-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--tinta);
+  }
+  .pl-btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--tinta);
+  }
+  .pl-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .pl-btn-mel {
+    background: var(--mel);
+  }
+  .pl-btn-tinta {
+    background: var(--tinta);
+    color: var(--paper);
+  }
+  .pl-btn-lg {
+    min-height: 60px;
+    padding: 0.75rem 2rem;
+    font-size: 1.2rem;
+    box-shadow: 4px 4px 0 var(--tinta);
+  }
+  .pl-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    border: 2px solid var(--tinta);
+    border-radius: 999px;
+    padding: 0.25rem 1rem;
+    font-weight: 700;
+    background: transparent;
+    color: var(--tinta);
+  }
+  .pl-chip[aria-pressed="true"] {
+    background: var(--mel);
+    box-shadow: 3px 3px 0 var(--tinta);
+  }
+}
+
+/* Shrikhand només té un gruix: no deixem que el navegador en faci una negreta falsa. */
+.font-display {
+  font-weight: 400 !important;
+  font-synthesis: none;
+}
+
 ::selection {
-  background: var(--llima);
-  color: var(--nit);
+  background: var(--mel);
+  color: var(--tinta);
 }
 
 input[type="range"] {
-  accent-color: var(--llima);
+  accent-color: var(--tinta);
 }
 
 :focus-visible {
-  outline: 2px solid var(--llima);
+  outline: 3px solid var(--tinta);
   outline-offset: 2px;
+}
+
+/* El cursor del logo parpelleja. */
+@keyframes pl-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.pl-cursor {
+  animation: pl-blink 1.05s steps(1) infinite;
+}
+
+/* Subtítol de mostra: la paraula activa es torna groga. */
+@keyframes pl-kara {
+  0%,
+  22% {
+    color: var(--mel);
+  }
+  26%,
+  100% {
+    color: #fff;
+  }
+}
+.pl-kara {
+  animation: pl-kara 4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-cursor,
+  .pl-kara {
+    animation: none;
+  }
 }
