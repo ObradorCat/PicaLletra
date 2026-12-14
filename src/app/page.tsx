@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ComFunciona } from "@/components/ComFunciona";
-import { Logo, Wordmark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { StylePicker } from "@/components/StylePicker";
 
 const ADVANTAGES = [
@@ -201,12 +202,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t-[3px] border-tinta bg-bitxo">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-6 px-5 py-14">
-          <Wordmark tone="red" className="text-6xl" />
-          <p className="m-0 max-w-[24em] text-lg font-semibold leading-normal">El català, lletra a lletra.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
