@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 0 760 760"><g id="arm-lower-left" data-part="arm-lower-left" data-pivot="702 700">
+      <path d="M622.4 648.5L618.1 640.2L616.1 631.0L616.6 621.6L619.4 612.7L624.5 604.8L631.5 598.4L639.8 594.1L649.0 592.1L658.4 592.6L667.3 595.4L675.2 600.5L681.6 607.5L738.1 674.9L743.4 685.1L745.8 696.3L745.3 707.8L741.8 718.7L735.6 728.4L727.1 736.1L716.9 741.4L705.7 743.8L694.2 743.3L683.3 739.8L673.6 733.6L665.9 725.1Z" fill="#2E1F19" stroke="#1B1410" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" />
+      <path id="cuff" d="M622 614L674 656" fill="none" stroke="#1B1410" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" opacity=".6" />
+      </g>
+  </svg>

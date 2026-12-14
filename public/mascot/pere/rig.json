@@ -1,0 +1,211 @@
+{
+  "character": "En Pere",
+  "viewBox": "120 0 760 760",
+  "convention": "Esquerra/dreta des del punt de vista d'en Pere. Pivots en coordenades del viewBox. Rotació en graus; positiu = sentit horari.",
+  "restPose": {
+    "pere-root": 0,
+    "body": 0,
+    "torso": 0,
+    "hoodie-strings": 0,
+    "neck": 0,
+    "head": 0,
+    "earring": 0,
+    "hair": 0,
+    "arm-upper-left": 0,
+    "arm-lower-left": 0,
+    "hand-left": 0,
+    "phone": 0
+  },
+  "parts": [
+    {
+      "id": "pere-root",
+      "parent": null,
+      "pivot": [
+        450.0,
+        760.0
+      ],
+      "rotationLimits": null
+    },
+    {
+      "id": "body",
+      "parent": "pere-root",
+      "pivot": [
+        450.0,
+        760.0
+      ],
+      "rotationLimits": [
+        -3,
+        3
+      ]
+    },
+    {
+      "id": "torso",
+      "parent": "body",
+      "pivot": [
+        450.0,
+        700.0
+      ],
+      "rotationLimits": [
+        -3,
+        3
+      ]
+    },
+    {
+      "id": "hoodie-strings",
+      "parent": "torso",
+      "pivot": [
+        452.0,
+        540.0
+      ],
+      "rotationLimits": null
+    },
+    {
+      "id": "neck",
+      "parent": "body",
+      "pivot": [
+        452.0,
+        470.0
+      ],
+      "rotationLimits": null
+    },
+    {
+      "id": "head",
+      "parent": "body",
+      "pivot": [
+        452.0,
+        462.0
+      ],
+      "rotationLimits": [
+        -12,
+        12
+      ]
+    },
+    {
+      "id": "ear-right",
+      "parent": "head",
+      "pivot": null,
+      "rotationLimits": null
+    },
+    {
+      "id": "earring",
+      "parent": "head",
+      "pivot": [
+        334.0,
+        408.0
+      ],
+      "rotationLimits": [
+        -25,
+        25
+      ]
+    },
+    {
+      "id": "cheeks",
+      "parent": "head",
+      "pivot": null,
+      "rotationLimits": null
+    },
+    {
+      "id": "face",
+      "parent": "head",
+      "pivot": null,
+      "rotationLimits": null
+    },
+    {
+      "id": "eyes",
+      "parent": "face",
+      "pivot": null,
+      "rotationLimits": null
+    },
+    {
+      "id": "brows",
+      "parent": "face",
+      "pivot": null,
+      "rotationLimits": null
+    },
+    {
+      "id": "mouths",
+      "parent": "face",
+      "pivot": null,
+      "rotationLimits": null
+    },
+    {
+      "id": "hair",
+      "parent": "head",
+      "pivot": [
+        452.0,
+        300.0
+      ],
+      "rotationLimits": [
+        -4,
+        4
+      ]
+    },
+    {
+      "id": "arm-upper-left",
+      "parent": "body",
+      "pivot": [
+        602.0,
+        548.0
+      ],
+      "rotationLimits": [
+        -150,
+        20
+      ]
+    },
+    {
+      "id": "arm-lower-left",
+      "parent": "arm-upper-left",
+      "pivot": [
+        702.0,
+        700.0
+      ],
+      "rotationLimits": [
+        -30,
+        140
+      ]
+    },
+    {
+      "id": "hand-left",
+      "parent": "arm-lower-left",
+      "pivot": [
+        652.0,
+        628.0
+      ],
+      "rotationLimits": [
+        -35,
+        35
+      ]
+    },
+    {
+      "id": "phone",
+      "parent": "hand-left",
+      "pivot": [
+        614.0,
+        560.0
+      ],
+      "rotationLimits": [
+        -10,
+        10
+      ]
+    }
+  ],
+  "face": {
+    "eyes": [
+      "eyes-open",
+      "eyes-closed",
+      "eyes-happy"
+    ],
+    "brows": [
+      "brows-neutral",
+      "brows-happy",
+      "brows-worried"
+    ],
+    "mouth": [
+      "mouth-smile",
+      "mouth-rest",
+      "mouth-talk-01",
+      "mouth-talk-02",
+      "mouth-o"
+    ]
+  }
+}

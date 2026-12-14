@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 0 760 760"><g id="torso" data-part="torso" data-pivot="450 700">
+    <path id="hoodie" d="M150 760C160 690 190 600 232 545C262 505 300 478 352 470L420 462L470 470L548 462C600 470 640 500 660 540C690 600 720 680 732 760Z" fill="#2E1F19" stroke="#1B1410" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="hood-back" d="M228 552C232 492 276 440 346 428C392 420 414 446 412 480L404 560C360 520 290 520 228 552Z" fill="#3A2A22" stroke="#1B1410" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="hood-front" d="M596 524C612 480 590 446 544 440C514 436 496 452 496 478L494 522C530 506 570 510 596 524Z" fill="#3A2A22" stroke="#1B1410" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" />
+    
+    <path id="hoodie-folds" d="M300 640C296 680 290 720 288 760M590 610C600 650 608 700 610 740" fill="none" stroke="#1B1410" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" opacity=".55" />
+  </g>
+  </svg>
