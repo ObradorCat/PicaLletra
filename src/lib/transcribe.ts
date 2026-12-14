@@ -1,4 +1,5 @@
 import { encodeWav, extractAudio, splitOnSilence } from "./audio";
+import type { Usage } from "./plans";
 import type { Word } from "./types";
 
 export type TranscribeStage =
@@ -6,6 +7,18 @@ export type TranscribeStage =
   | { stage: "transcribing"; done: number; total: number };
 
 export class NoKeyError extends Error {}
+/** Cal entrar al compte per transcriure. */
+export class LoginRequiredError extends Error {}
+/** S'han acabat els minuts del mes. */
+export class LimitReachedError extends Error {}
+
+export interface TranscribeOptions {
+  vocabulary?: string;
+  /** Token de la sessió, si la persona ha entrat. */
+  token?: string;
+  /** Es crida amb els minuts actualitzats després de cada tros. */
+  onUsage?: (u: Usage) => void;
+}
 
 /**
  * Transcriu un vídeo en català:
@@ -16,7 +29,7 @@ export class NoKeyError extends Error {}
 export async function transcribeFile(
   file: Blob,
   onProgress: (s: TranscribeStage) => void,
-  vocabulary = "",
+  { vocabulary = "", token, onUsage }: TranscribeOptions = {},
 ): Promise<Word[]> {
   onProgress({ stage: "audio" });
   const samples = await extractAudio(file);
@@ -37,10 +50,17 @@ export async function transcribeFile(
       form.append("file", encodeWav(chunk.samples), "audio.wav");
       // Una pista de context ajuda Whisper a mantenir el català i els noms propis.
       form.append("prompt", `Transcripció en català. ${vocabulary}`.trim());
-      const res = await fetch("/api/transcribe", { method: "POST", body: form });
+      const res = await fetch("/api/transcribe", {
+        method: "POST",
+        body: form,
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) failed = true;
       if (res.status === 501) throw new NoKeyError(data.message);
+      if (res.status === 401) throw new LoginRequiredError(data.message);
+      if (res.status === 402) throw new LimitReachedError(data.message);
+      if (data.usage) onUsage?.(data.usage as Usage);
       if (!res.ok) throw new Error(data.message ?? "No s'ha pogut transcriure.");
       results[i] = (data.words as Word[]).map((w) => ({
         text: w.text,

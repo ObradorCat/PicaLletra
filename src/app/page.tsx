@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NavAccount } from "@/components/NavAccount";
 import { ComFunciona } from "@/components/ComFunciona";
 import { Logo, Wordmark } from "@/components/Logo";
 import { StylePicker } from "@/components/StylePicker";
@@ -87,6 +88,7 @@ export default function Home() {
             <a href="#preguntes" className="hover:underline">
               Preguntes
             </a>
+            <NavAccount />
             <Link href="/editor" className="pl-btn pl-btn-mel">
               Comença gratis
             </Link>

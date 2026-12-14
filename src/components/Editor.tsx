@@ -11,7 +11,18 @@ import { exportBurnedVideo, pickMimeType, type ExportHandle } from "@/lib/export
 import { DEFAULT_STYLE } from "@/lib/styles";
 import { downloadBlob, loadProject, loadStyle, saveProject, saveStyle } from "@/lib/storage";
 import { parseSubtitles, toSRT, toVTT } from "@/lib/subtitles";
-import { NoKeyError, transcribeFile, type TranscribeStage } from "@/lib/transcribe";
+import {
+  LimitReachedError,
+  LoginRequiredError,
+  NoKeyError,
+  transcribeFile,
+  type TranscribeStage,
+} from "@/lib/transcribe";
+import Link from "next/link";
+import { LoginForm } from "./LoginForm";
+import { UsageMeter } from "./UsageMeter";
+import { minutes, remainingSeconds } from "@/lib/plans";
+import { useAccount, type Account } from "@/lib/useAccount";
 import type { Cue, SubtitleStyle } from "@/lib/types";
 
 type Phase = "pick" | "setup" | "working" | "edit";
@@ -35,6 +46,7 @@ export function Editor() {
   const [vocabulary, setVocabulary] = useState("");
   const [tab, setTab] = useState<"text" | "style">("text");
   const [exporting, setExporting] = useState<{ fraction: number; handle: ExportHandle } | null>(null);
+  const account = useAccount();
   const player = useRef<PlayerHandle>(null);
   const srtInput = useRef<HTMLInputElement>(null);
 
@@ -97,7 +109,11 @@ export function Editor() {
     setError(null);
     setPhase("working");
     try {
-      const words = await transcribeFile(file, setProgress, vocabulary);
+      const words = await transcribeFile(file, setProgress, {
+        vocabulary,
+        token: account.session?.access_token,
+        onUsage: account.setUsage,
+      });
       if (!words.length) {
         setError("No hem sentit cap paraula. Té veu, aquest vídeo?");
         setPhase("setup");
@@ -107,7 +123,13 @@ export function Editor() {
       setPhase("edit");
     } catch (e) {
       if (e instanceof NoKeyError) setNoKey(true);
-      else setError(e instanceof Error ? e.message : "Alguna cosa ha fallat.");
+      else if (e instanceof LoginRequiredError) {
+        setError("Entra al teu compte per transcriure.");
+        void account.signOut();
+      } else if (e instanceof LimitReachedError) {
+        setError("T'has quedat sense minuts aquest mes. El dia 1 es tornen a omplir.");
+        void account.refreshUsage();
+      } else setError(e instanceof Error ? e.message : "Alguna cosa ha fallat.");
       setPhase("setup");
     } finally {
       setProgress(null);
@@ -141,11 +163,16 @@ export function Editor() {
       .finally(() => setExporting(null));
   };
 
+  // Minuts: si el vídeo no hi cap, ho diem abans de començar (el servidor també ho comprova).
+  const needsLogin = account.enabled && !account.loading && !account.session;
+  const leftSeconds = account.usage ? remainingSeconds(account.usage) : Infinity;
+  const tooLong = duration > 0 && duration > leftSeconds + 5;
+
   // ---------- Pantalles ----------
 
   if (phase === "pick") {
     return (
-      <Shell step={1}>
+      <Shell step={1} account={account}>
         <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-5 py-10">
           <div className="pl-card p-6 sm:p-10">
           <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
@@ -185,6 +212,7 @@ export function Editor() {
   return (
     <Shell
       step={exporting ? 3 : 2}
+      account={account}
       actions={
         phase === "edit" && (
           <div className="flex flex-wrap items-center gap-2">
@@ -273,13 +301,38 @@ export function Editor() {
                     className="mt-1 w-full rounded-lg border-2 border-tinta bg-white px-3 py-2 text-sm placeholder:text-tinta/50"
                   />
                 </label>
-                <button
-                  type="button"
-                  onClick={startTranscription}
-                  className="pl-btn pl-btn-mel pl-btn-lg mt-4 w-full"
-                >
-                  Fes-me els subtítols
-                </button>
+                {needsLogin ? (
+                  <div className="mt-5 border-t-2 border-tinta/15 pt-4">
+                    <p className="mb-3 text-sm font-semibold">
+                      Entra per transcriure: tens 30 minuts gratis cada mes. El vídeo no es perd, et quedes aquí.
+                    </p>
+                    <LoginForm next="/editor" compact />
+                  </div>
+                ) : (
+                  <>
+                    {tooLong && account.usage && (
+                      <p className="mt-4 rounded-xl border-2 border-tinta bg-crema-2 px-4 py-3 text-sm">
+                        Aquest vídeo fa <strong>{minutes(duration)} min</strong> i aquest mes et{" "}
+                        {Math.floor(leftSeconds / 60) === 1 ? "queda" : "queden"}{" "}
+                        <strong>{Math.floor(leftSeconds / 60)} min</strong>. Retalla&apos;l o espera al dia 1, quan es
+                        renoven els minuts.
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={startTranscription}
+                      disabled={account.loading || tooLong}
+                      className="pl-btn pl-btn-mel pl-btn-lg mt-4 w-full"
+                    >
+                      Fes-me els subtítols
+                    </button>
+                    {account.usage && !tooLong && duration > 0 && (
+                      <p className="mt-2 text-center text-xs text-tinta/70">
+                        Gastarà uns {minutes(duration)} min dels {Math.floor(leftSeconds / 60)} que et queden aquest mes.
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
 
               {noKey && (
@@ -428,7 +481,17 @@ export function Editor() {
 
 const STEPS = ["Puja", "Revisa", "Exporta"] as const;
 
-function Shell({ children, actions, step }: { children: React.ReactNode; actions?: React.ReactNode; step: 1 | 2 | 3 }) {
+function Shell({
+  children,
+  actions,
+  step,
+  account,
+}: {
+  children: React.ReactNode;
+  actions?: React.ReactNode;
+  step: 1 | 2 | 3;
+  account: Account;
+}) {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-tinta px-4 py-3 lg:px-6">
@@ -457,7 +520,10 @@ function Shell({ children, actions, step }: { children: React.ReactNode; actions
             })}
           </ol>
         </div>
-        {actions}
+        <div className="flex flex-wrap items-center gap-3">
+          {actions}
+          <AccountBadge account={account} />
+        </div>
       </header>
       {children}
     </div>
@@ -469,5 +535,26 @@ function ErrorBox({ children }: { children: React.ReactNode }) {
     <p role="alert" className="mb-4 mt-4 rounded-xl border-2 border-tinta bg-white px-4 py-3 text-sm font-semibold text-[#A3200A]">
       {children}
     </p>
+  );
+}
+
+/** Al capdamunt: minuts que queden i enllaç al compte, o «Entra». */
+function AccountBadge({ account }: { account: Account }) {
+  if (!account.enabled || account.loading) return null;
+  if (!account.session) {
+    return (
+      <Link href="/entra?next=/editor" className="rounded-full px-3 py-2 text-sm font-semibold hover:underline">
+        Entra
+      </Link>
+    );
+  }
+  return (
+    <Link href="/compte" className="flex items-center gap-2 rounded-xl px-2 py-1 hover:bg-crema-2" title="El meu compte">
+      {account.usage ? <UsageMeter usage={account.usage} compact /> : null}
+      <span className="sr-only">El meu compte</span>
+      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full border-2 border-tinta bg-mel text-sm font-bold uppercase">
+        {account.email?.[0] ?? "?"}
+      </span>
+    </Link>
   );
 }
