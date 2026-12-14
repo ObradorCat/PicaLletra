@@ -107,3 +107,63 @@ export async function refundSeconds(userId: string, seconds: number): Promise<vo
   });
   if (error) console.error("No s'han pogut retornar els segons", error);
 }
+
+/** Dades de pagament de la persona (per obrir el portal de Paddle). */
+export async function billingOf(
+  userId: string,
+): Promise<{ customerId: string | null; subscriptionId: string | null; status: string | null; periodEnd: string | null }> {
+  const { data, error } = await adminClient()
+    .from("profiles")
+    .select("paddle_customer_id, paddle_subscription_id, subscription_status, current_period_end")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return {
+    customerId: data?.paddle_customer_id ?? null,
+    subscriptionId: data?.paddle_subscription_id ?? null,
+    status: data?.subscription_status ?? null,
+    periodEnd: data?.current_period_end ?? null,
+  };
+}
+
+/**
+ * Desa l'estat d'una subscripció de Paddle al perfil i canvia el pla.
+ * Troba la persona pel user_id que enviem al pagament o, si no hi és, per la subscripció.
+ * Si arriba un avís més vell que l'últim desat, no fa res (Paddle no garanteix l'ordre).
+ * Retorna false si no s'ha trobat cap perfil.
+ */
+export async function applySubscription(u: {
+  userId: string | null;
+  customerId: string;
+  subscriptionId: string;
+  status: string;
+  plan: Plan;
+  currentPeriodEnd: string | null;
+  occurredAt: string;
+}): Promise<boolean> {
+  const db = adminClient();
+  let query = db
+    .from("profiles")
+    .update({
+      plan: u.plan,
+      paddle_customer_id: u.customerId,
+      paddle_subscription_id: u.subscriptionId,
+      subscription_status: u.status,
+      current_period_end: u.currentPeriodEnd,
+      paddle_updated_at: u.occurredAt,
+    })
+    .or(`paddle_updated_at.is.null,paddle_updated_at.lte."${u.occurredAt}"`);
+  query = u.userId ? query.eq("id", u.userId) : query.eq("paddle_subscription_id", u.subscriptionId);
+  const { data, error } = await query.select("id");
+  if (error) throw error;
+  if (data.length > 0) return true;
+
+  // Cap fila canviada: o no existeix, o l'avís era vell. Mirem quin cas és.
+  const lookup = db.from("profiles").select("id");
+  const { data: found, error: e2 } = await (u.userId
+    ? lookup.eq("id", u.userId)
+    : lookup.eq("paddle_subscription_id", u.subscriptionId)
+  ).maybeSingle();
+  if (e2) throw e2;
+  return Boolean(found);
+}

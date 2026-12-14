@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LoginForm } from "@/components/LoginForm";
+import { PremiumBox } from "@/components/PremiumBox";
 import { UsageMeter } from "@/components/UsageMeter";
 import { useAccount } from "@/lib/useAccount";
 
@@ -23,6 +24,7 @@ export function AccountPanel() {
         {account.usage ? <UsageMeter usage={account.usage} /> : <p className="text-sm text-tinta/70">Carregant minuts…</p>}
         <p className="mt-2 text-xs text-tinta/70">Els minuts es renoven el dia 1 de cada mes.</p>
       </div>
+      <PremiumBox account={account} />
       <div className="flex flex-wrap gap-2">
         <Link href="/editor" className="pl-btn pl-btn-mel">
           Ves a l&apos;editor

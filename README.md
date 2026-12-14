@@ -56,3 +56,20 @@ I obres http://localhost:3000.
 - `src/lib/server/accounts.ts` + `src/app/api/usage/route.ts`: comptes i minuts al servidor.
 - `src/lib/useAccount.ts`, `src/components/LoginForm.tsx`, `src/app/entra`, `src/app/compte`: comptes al navegador.
 - Proves: `npm test` (Vitest).
+
+## Premium amb Paddle (amagat)
+
+El Premium (4,99 €/mes o 49 €/any, 10 hores al mes) es cobra amb [Paddle](https://www.paddle.com), que ven
+al client i porta l'IVA. Tot queda amagat fins que `NEXT_PUBLIC_PREMIUM_ENABLED=1` (vegeu `.env.example`).
+
+1. A Paddle (primer a *sandbox*): crea el producte «Picalletra Premium» amb dos preus (mensual i anual) i
+   copia'n els `pri_...`. Crea una clau d'API i un *client-side token*.
+2. A *Developer tools → Notifications*, crea una destinació cap a `https://<domini>/api/paddle/webhook` amb
+   els esdeveniments `subscription.*` i copia'n el secret a `PADDLE_WEBHOOK_SECRET`.
+3. Posa les variables a Vercel, aplica la migració `supabase/migrations/20261214010000_premium_paddle.sql`
+   i encén l'interruptor.
+
+Com funciona: a «El meu compte» la persona tria mensual o anual i s'obre el pagament de Paddle amb el seu
+`user_id`. Paddle avisa `/api/paddle/webhook` (signatura comprovada) i el perfil passa a `premium`; el límit de
+minuts el llegeix del pla. Amb Premium, «Gestiona la subscripció» obre el portal de Paddle
+(`/api/billing/portal`) per canviar la targeta, veure factures o cancel·lar.
