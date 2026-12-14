@@ -95,18 +95,15 @@ export default function Home() {
 
         <header className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-24 pt-8 md:grid-cols-[1.2fr_1fr]">
           <div className="flex min-w-0 flex-col gap-7">
-            <h1 className="font-display m-0 text-[clamp(46px,6.2vw,86px)] leading-none">
-              Els teus vídeos, amb subtítols que parlen com tu.
+            <h1 className="font-display m-0 text-[clamp(42px,5.2vw,72px)] leading-none">
+              El català necessita més vídeos. No més hores editant.
             </h1>
-            <p className="m-0 max-w-[34em] text-[clamp(18px,1.6vw,21px)] font-medium leading-normal">
-              Puja el vídeo, deixa que Picalletra faci la feina bruta i dona-li el teu estil. Subtítols animats, que
-              pots retocar, i sense marques d&apos;aigua.
-            </p>
+            <p className="m-0 text-[clamp(24px,2.4vw,32px)] font-bold leading-tight">Tu crea. Picalletra subtitula.</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link href="/editor" className={btnMain}>
-                Comença gratis
+                Va, comencem!
               </Link>
-              <span className="text-[17px] font-semibold">Sense registre. Sense marca d&apos;aigua. Sense històries.</span>
+              <span className="text-[17px] font-semibold">Gratis i sense marca d&apos;aigua.</span>
             </div>
           </div>
           <div className="flex justify-center">
@@ -165,23 +162,23 @@ export default function Home() {
       </section>
 
       <section id="preguntes" className="border-y-[3px] border-tinta bg-bitxo">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-[1fr_1.6fr]">
-          <div>
-            <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Preguntes freqüents</h2>
-            <p className="mb-0 mt-4 max-w-[22em] text-lg leading-normal">
+        <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+            <h2 className="font-display m-0 text-[clamp(36px,4vw,52px)] leading-tight">Preguntes freqüents</h2>
+            <p className="m-0 max-w-[26em] text-lg leading-normal">
               El que ens pregunten els creadors abans de pujar el primer vídeo.
             </p>
           </div>
-          <div className="flex flex-col gap-4">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FAQ.map((f) => (
-              <details key={f.q} className="group pl-card px-5">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">
+              <details key={f.q} className="group pl-card px-4">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-bold leading-snug [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <span aria-hidden="true" className="font-display text-3xl leading-none transition-transform group-open:rotate-45">
+                  <span aria-hidden="true" className="font-display text-2xl leading-none transition-transform group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mb-5 mt-0 max-w-[36em] border-t-2 border-tinta pt-4 text-[17px] leading-normal">{f.a}</p>
+                <p className="mb-4 mt-0 border-t-2 border-tinta pt-3 text-[15px] leading-normal">{f.a}</p>
               </details>
             ))}
           </div>
@@ -191,13 +188,16 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5 py-24">
         <div className="flex flex-col items-start gap-6 rounded-[32px] border-[3px] border-tinta bg-tinta p-8 text-paper shadow-[6px_6px_0_#FF4A1C] sm:p-14">
           <h2 className="font-display m-0 max-w-[14em] text-[clamp(38px,5vw,68px)] leading-none">
-            El català necessita més vídeos. No més hores editant.
+            Els teus vídeos, amb subtítols que parlen com tu.
           </h2>
-          <p className="m-0 text-2xl font-bold text-mel">Tu crea. Picalletra subtitula.</p>
+          <p className="m-0 max-w-[34em] text-xl font-medium leading-normal">
+            Puja el vídeo, deixa que Picalletra faci la feina bruta i dona-li el teu estil. Subtítols animats, que
+            pots retocar, i sense marques d&apos;aigua.
+          </p>
           <Link href="/editor" className={btnMain}>
-            Va, comencem!
+            Comença gratis
           </Link>
-          <span className="text-[17px] font-semibold">Gratis i sense marca d&apos;aigua.</span>
+          <span className="text-[17px] font-semibold text-mel">Sense registre. Sense marca d&apos;aigua. Sense històries.</span>
         </div>
       </section>
 
