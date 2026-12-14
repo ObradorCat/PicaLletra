@@ -145,12 +145,15 @@ export function Editor() {
 
   if (phase === "pick") {
     return (
-      <Shell>
+      <Shell step={1}>
         <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-5 py-10">
           <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
-            Quin vídeo <span className="text-mel">subtitulem</span>?
+            Quin vídeo subtitulem?
           </h1>
-          <p className="mt-3 text-boira">El vídeo no surt del teu dispositiu. Només n&apos;enviem l&apos;àudio per transcriure&apos;l.</p>
+          <p className="mt-3 text-boira">
+            El vídeo no surt del teu dispositiu: els subtítols s&apos;hi enganxen allà mateix. Només n&apos;enviem
+            l&apos;àudio per transcriure&apos;l.
+          </p>
           <label
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
@@ -176,6 +179,7 @@ export function Editor() {
 
   return (
     <Shell
+      step={exporting ? 3 : 2}
       actions={
         phase === "edit" && (
           <div className="flex flex-wrap items-center gap-2">
@@ -213,7 +217,7 @@ export function Editor() {
         )
       }
     >
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:px-6">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 pb-6 pt-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:px-6">
         <div className="min-w-0">
           {videoUrl && (
             <Player
@@ -419,11 +423,33 @@ export function Editor() {
   );
 }
 
-function Shell({ children, actions }: { children: React.ReactNode; actions?: React.ReactNode }) {
+const STEPS = ["Puja", "Revisa", "Exporta"] as const;
+
+function Shell({ children, actions, step }: { children: React.ReactNode; actions?: React.ReactNode; step: 1 | 2 | 3 }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 lg:px-6">
-        <Logo />
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-linia px-4 py-4 lg:px-6">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <Logo />
+          <ol className="m-0 flex list-none items-center gap-1 p-0 text-sm font-semibold" aria-label="Passos">
+            {STEPS.map((label, i) => {
+              const n = i + 1;
+              const state = n < step ? "done" : n === step ? "now" : "next";
+              return (
+                <li key={label} className="flex items-center gap-1" aria-current={state === "now" ? "step" : undefined}>
+                  {i > 0 && <span aria-hidden="true" className="mx-1 h-0.5 w-4 bg-linia" />}
+                  <span
+                    className={`rounded-full px-3 py-1.5 ${
+                      state === "now" ? "bg-mel text-tinta" : state === "done" ? "text-white" : "text-boira"
+                    }`}
+                  >
+                    {n}. {label}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
         {actions}
       </header>
       {children}

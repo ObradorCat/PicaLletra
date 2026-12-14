@@ -1,60 +1,75 @@
 import Link from "next/link";
 import { Auca } from "@/components/Auca";
 import { Logo, Wordmark } from "@/components/Logo";
+import { StylePicker } from "@/components/StylePicker";
 
-/** Els quatre estils de subtítol de l'editor, en petit. */
-const STYLES = [
-  { name: "Mel", text: "La paraula que dius es torna groga.", scene: ["#3A2A22", "#8A6A55", "#6E5242"] },
-  { name: "Auca", text: "Franja de paper sota el vídeo.", scene: ["#24343A", "#5D7C86", "#43606A"] },
-  { name: "Rètol", text: "Un cartellet per als primers segons.", scene: ["#41321F", "#9B7F52", "#7A6240"] },
-  { name: "Net", text: "Discret, per a vídeos llargs.", scene: ["#2C2C2C", "#777777", "#555555"] },
-] as const;
+const ADVANTAGES = [
+  {
+    title: "Català de veritat",
+    text: "Pensat per entendre com parlem: noms de pobles, expressions i paraules que no surten al diccionari. I si s'equivoca, ho arregles en un moment.",
+  },
+  {
+    title: "Subtítols amb personalitat",
+    text: "Res de lletres avorrides i plantilles de fa quinze anys. Tria un estil animat i fes-lo teu.",
+  },
+  {
+    title: "Tu tens l'última paraula",
+    text: "Corregeix cada paraula, ajusta els temps i retoca els subtítols al teu gust.",
+  },
+  {
+    title: "Ni una marca d'aigua",
+    text: "El vídeo és teu. No cal que porti publicitat de ningú.",
+  },
+  {
+    title: "El vídeo es queda a casa",
+    text: "El vídeo no surt del teu dispositiu: els subtítols s'hi enganxen allà mateix. Només enviem l'àudio per transcriure'l.",
+  },
+  {
+    title: "Fet per fer créixer el català",
+    text: "Menys temps editant i més temps creant contingut en la nostra llengua.",
+  },
+];
 
-function Scene({ colors, children }: { colors: readonly [string, string, string]; children: React.ReactNode }) {
-  const [bg, head, body] = colors;
-  return (
-    <div className="relative aspect-[9/16] overflow-hidden rounded-[30px] border-4 border-paper" style={{ background: bg }}>
-      <div className="absolute left-1/2 top-[18%] aspect-square w-[44%] -translate-x-1/2 rounded-full" style={{ background: head }} />
-      <div className="absolute left-1/2 top-[42%] h-[70%] w-[84%] -translate-x-1/2 rounded-t-[110px]" style={{ background: body }} />
-      {children}
-    </div>
-  );
-}
+const FAQ = [
+  {
+    q: "Picalletra és gratis?",
+    a: "Sí. Mentre estem de proves és gratis i no cal registrar-se. I sense marca d'aigua: no som tan dolents.",
+  },
+  {
+    q: "Funciona bé amb el català?",
+    a: "I tant! El català és el motiu pel qual existeix Picalletra. No t'enganyarem: de vegades s'equivocarà amb algun nom, però el corregeixes amb un toc.",
+  },
+  {
+    q: "Puc corregir els errors de transcripció?",
+    a: "Sí. Pots canviar qualsevol paraula, ajustar els temps i dividir o unir subtítols perquè tot quedi al seu lloc.",
+  },
+  {
+    q: "Serveix per a TikTok, Instagram i YouTube?",
+    a: "Sí. Funciona amb els vídeos que fas per a TikTok, Reels, Shorts o YouTube, en MP4, MOV o WebM.",
+  },
+  {
+    q: "El meu vídeo s'envia a algun servidor?",
+    a: "El vídeo, no: es queda al teu dispositiu i els subtítols s'hi enganxen allà mateix. El que sí enviem és l'àudio a un servei de transcripció (Groq) per convertir la veu en text.",
+  },
+  {
+    q: "Hi ha marca d'aigua?",
+    a: "No. El vídeo és teu i prou.",
+  },
+  {
+    q: "Puc baixar només els subtítols?",
+    a: "Sí. Pots exportar el vídeo amb els subtítols enganxats o baixar un fitxer SRT o VTT per fer-lo servir en un altre editor.",
+  },
+  {
+    q: "He d'instal·lar alguna cosa?",
+    a: "No. Picalletra és una web: obres el navegador i a picar lletra.",
+  },
+  {
+    q: "Hi haurà una versió de pagament?",
+    a: "Sí, aviat hi haurà Premium, amb més minuts i més estils. El que tens ara seguirà sent gratis i sense marca d'aigua.",
+  },
+];
 
-const outline = { WebkitTextStroke: "5px #000", paintOrder: "stroke fill" } as const;
-
-function Caption({ name }: { name: (typeof STYLES)[number]["name"] }) {
-  switch (name) {
-    case "Mel":
-      return (
-        <p className="font-display absolute inset-x-2.5 bottom-[18%] m-0 text-center text-[28px] leading-tight text-white" style={outline}>
-          <span className="pl-kara">això</span> <span className="pl-kara [animation-delay:1s]">sí</span>{" "}
-          <span className="pl-kara [animation-delay:2s]">que</span> <span className="pl-kara [animation-delay:3s]">pica</span>
-        </p>
-      );
-    case "Auca":
-      return (
-        <p className="font-display absolute inset-x-0 bottom-0 m-0 border-t-4 border-tinta bg-paper px-2.5 pb-4 pt-3 text-center text-base leading-tight text-tinta">
-          Puja el vídeo a Picalletra,
-          <br />i en un minut té cada lletra.
-        </p>
-      );
-    case "Rètol":
-      return (
-        <p className="absolute inset-x-2.5 bottom-[18%] m-0 text-center">
-          <span className="font-display inline-block -rotate-3 rounded-xl border-4 border-tinta bg-bitxo px-3.5 py-1 text-2xl leading-tight text-tinta">
-            escolta això!
-          </span>
-        </p>
-      );
-    default:
-      return (
-        <p className="absolute inset-x-3.5 bottom-[14%] m-0 text-center text-[17px] font-semibold leading-snug text-white [text-shadow:0_2px_0_#000,0_0_8px_#000]">
-          Avui us explico com faig el pa de pagès.
-        </p>
-      );
-  }
-}
+const btnDark = "inline-flex min-h-14 items-center rounded-2xl bg-tinta px-7 text-lg font-bold text-paper hover:bg-tinta-3";
 
 export default function Home() {
   return (
@@ -69,26 +84,29 @@ export default function Home() {
             <a href="#estils" className="hover:underline">
               Estils
             </a>
+            <a href="#preguntes" className="hover:underline">
+              Preguntes
+            </a>
             <Link href="/editor" className="rounded-2xl bg-tinta px-5 py-3 text-paper hover:bg-tinta-3">
-              Obre l&apos;editor
+              Comença gratis
             </Link>
           </div>
         </nav>
 
         <header className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-24 pt-8 md:grid-cols-[1.2fr_1fr]">
           <div className="flex min-w-0 flex-col gap-7">
-            <h1 className="font-display m-0 text-[clamp(46px,6.4vw,88px)] leading-none">
-              Subtítols en català per als teus vídeos, en un minut.
+            <h1 className="font-display m-0 text-[clamp(46px,6.2vw,86px)] leading-none">
+              Els teus vídeos, amb subtítols que parlen com tu.
             </h1>
             <p className="m-0 max-w-[34em] text-[clamp(18px,1.6vw,21px)] font-medium leading-normal">
-              Puja el vídeo, toca la paraula que no ha entès bé i exporta&apos;l per a TikTok, Reels o YouTube. Sense
-              marca d&apos;aigua.
+              Puja el vídeo, deixa que Picalletra faci la feina bruta i dona-li el teu estil. Subtítols animats, que
+              pots retocar, i sense marques d&apos;aigua.
             </p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link href="/editor" className="rounded-2xl bg-tinta px-7 py-5 text-lg font-bold text-paper hover:bg-tinta-3">
-                Puja un vídeo
+              <Link href="/editor" className={btnDark}>
+                Comença gratis
               </Link>
-              <span className="text-[17px] font-semibold">Gratis i sense registre mentre estem de proves.</span>
+              <span className="text-[17px] font-semibold">Sense registre. Sense marca d&apos;aigua. Sense històries.</span>
             </div>
           </div>
           <div className="flex justify-center">
@@ -96,9 +114,13 @@ export default function Home() {
               <div className="relative aspect-[9/16] overflow-hidden rounded-[40px] border-[5px] border-tinta bg-[#3A2A22]">
                 <div className="absolute left-1/2 top-[16%] aspect-square w-[38%] -translate-x-1/2 rounded-full bg-[#8A6A55]" />
                 <div className="absolute left-1/2 top-[38%] h-[70%] w-[76%] -translate-x-1/2 rounded-t-[120px] bg-[#6E5242]" />
-                <p className="font-display absolute inset-x-3 bottom-[18%] m-0 text-center text-[34px] leading-tight text-white" style={{ WebkitTextStroke: "6px #000", paintOrder: "stroke fill" }}>
+                <p
+                  className="font-display absolute inset-x-3 bottom-[18%] m-0 text-center text-[34px] leading-tight text-white"
+                  style={{ WebkitTextStroke: "6px #000", paintOrder: "stroke fill" }}
+                >
                   <span className="pl-kara">bon</span> <span className="pl-kara [animation-delay:1s]">dia,</span>{" "}
-                  <span className="pl-kara [animation-delay:2s]">bona</span> <span className="pl-kara [animation-delay:3s]">gent!</span>
+                  <span className="pl-kara [animation-delay:2s]">bona</span>{" "}
+                  <span className="pl-kara [animation-delay:3s]">gent!</span>
                 </p>
               </div>
             </div>
@@ -108,43 +130,87 @@ export default function Home() {
 
       <section id="com" className="mx-auto max-w-6xl px-5 py-24">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-          <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">L&apos;auca d&apos;en Pere</h2>
+          <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Com funciona?</h2>
           <p className="m-0 max-w-[30em] text-lg leading-normal">
-            Com funciona Picalletra, en sis vinyetes i amb rodolí, com les auques de tota la vida.
+            T&apos;ho expliquem amb l&apos;auca d&apos;en Pere: sis vinyetes i un rodolí a cada una, com les de tota la
+            vida.
           </p>
         </div>
         <Auca />
       </section>
 
       <section id="estils" className="border-t-4 border-tinta bg-tinta text-paper">
-        <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-24">
-          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-            <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Quatre estils per començar</h2>
-            <p className="m-0 max-w-[30em] text-lg leading-normal text-boira">
-              Canvia la lletra, el color i la mida de cadascun. L&apos;últim que fas servir es guarda per al proper vídeo.
-            </p>
-          </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-7">
-            {STYLES.map((s) => (
-              <div key={s.name} className="flex flex-col gap-3">
-                <Scene colors={s.scene}>
-                  <Caption name={s.name} />
-                </Scene>
-                <b className="text-lg">{s.name}</b>
-                <span className="text-base leading-normal text-boira">{s.text}</span>
-              </div>
-            ))}
-          </div>
-          <Link href="/editor" className="self-start rounded-2xl bg-mel px-7 py-5 text-lg font-bold text-tinta hover:brightness-105">
-            Prova-ho amb un vídeo teu
-          </Link>
+        <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-24">
+          <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Que els subtítols també tinguin flow</h2>
+          <StylePicker />
+          <p className="m-0 max-w-[34em] text-lg leading-normal text-boira">
+            I això només és el començament: a l&apos;editor pots canviar la lletra, el color i la mida de cada estil, i
+            n&apos;anirem afegint de nous.
+          </p>
         </div>
       </section>
 
-      <footer className="border-t-4 border-tinta bg-bitxo">
+      <section className="mx-auto max-w-6xl px-5 py-24">
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+          <h2 className="font-display m-0 max-w-[12em] text-[clamp(38px,4.4vw,58px)] leading-tight">
+            El català no és un idioma de segona.
+          </h2>
+          <p className="m-0 max-w-[30em] text-lg leading-normal">
+            Les eines de sempre van molt bé fins que els demanes que entenguin un poble català o una expressió que no surt
+            al diccionari. Picalletra neix precisament per això.
+          </p>
+        </div>
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-x-12 gap-y-10 p-0">
+          {ADVANTAGES.map((a) => (
+            <li key={a.title} className="border-t-4 border-tinta pt-5">
+              <h3 className="m-0 text-2xl font-bold tracking-tight">{a.title}</h3>
+              <p className="mb-0 mt-2 text-lg leading-normal">{a.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="preguntes" className="border-t-4 border-tinta bg-mel">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-[1fr_1.6fr]">
+          <div>
+            <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Preguntes freqüents</h2>
+            <p className="mb-0 mt-4 max-w-[22em] text-lg leading-normal">
+              El que ens pregunten els creadors abans de pujar el primer vídeo.
+            </p>
+          </div>
+          <div className="border-t-4 border-tinta">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group border-b-4 border-tinta">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-xl font-bold [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span aria-hidden="true" className="font-display text-3xl leading-none transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mb-5 mt-0 max-w-[36em] text-lg leading-normal">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t-4 border-tinta bg-bitxo">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 py-24">
+          <h2 className="font-display m-0 max-w-[14em] text-[clamp(40px,5.4vw,76px)] leading-none">
+            El català necessita més vídeos. No més hores editant.
+          </h2>
+          <p className="m-0 text-2xl font-bold">Tu crea. Picalletra subtitula.</p>
+          <Link href="/editor" className={btnDark}>
+            Va, comencem!
+          </Link>
+          <span className="text-[17px] font-semibold">Gratis i sense marca d&apos;aigua.</span>
+        </div>
+      </section>
+
+      <footer className="border-t-4 border-tinta bg-tinta text-paper">
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-6 px-5 py-14">
-          <Wordmark tone="red" className="text-6xl" />
-          <p className="m-0 max-w-[24em] text-lg font-semibold leading-normal">Fet en català, per a qui crea en català.</p>
+          <Wordmark className="text-6xl" />
+          <p className="m-0 max-w-[24em] text-lg font-semibold leading-normal">El català, lletra a lletra.</p>
         </div>
       </footer>
     </main>
