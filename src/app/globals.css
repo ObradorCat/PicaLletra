@@ -155,3 +155,59 @@ input[type="range"] {
     animation: none;
   }
 }
+
+/* Textos legals: títols, paràgrafs i llistes llegibles. */
+.pl-legal h2 {
+  margin: 3rem 0 0.75rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.pl-legal h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.pl-legal p,
+.pl-legal li {
+  font-size: 1.075rem;
+  line-height: 1.7;
+}
+.pl-legal ul {
+  padding-left: 1.4rem;
+  list-style: disc;
+}
+.pl-legal li + li {
+  margin-top: 0.35rem;
+}
+.pl-legal a {
+  text-decoration: underline;
+  font-weight: 600;
+}
+.pl-legal table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 1rem;
+}
+.pl-legal th,
+.pl-legal td {
+  border: 2px solid var(--tinta);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.pl-legal th {
+  background: var(--crema-2, #f7e2c2);
+}
+@media (max-width: 640px) {
+  .pl-legal table {
+    display: block;
+    overflow-x: auto;
+  }
+  .pl-legal th,
+  .pl-legal td {
+    min-width: 9rem;
+  }
+}
