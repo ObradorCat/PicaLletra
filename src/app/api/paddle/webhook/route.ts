@@ -1,9 +1,15 @@
 import { accountsEnabled, applySubscription } from "@/lib/server/accounts";
-import { paddleServerEnabled, parseSubscriptionEvent, verifyPaddleSignature } from "@/lib/server/paddle";
+import { recordPayment } from "@/lib/server/admin";
+import {
+  paddleServerEnabled,
+  parseSubscriptionEvent,
+  parseTransactionEvent,
+  verifyPaddleSignature,
+} from "@/lib/server/paddle";
 
 /**
  * Avisos de Paddle (webhook). A Paddle: Developer tools → Notifications → destinació
- * https://<domini>/api/paddle/webhook amb els esdeveniments subscription.*.
+ * https://<domini>/api/paddle/webhook amb els esdeveniments subscription.* i transaction.completed.
  */
 export async function POST(request: Request) {
   if (!paddleServerEnabled() || !accountsEnabled()) {
@@ -19,6 +25,13 @@ export async function POST(request: Request) {
     event = JSON.parse(raw);
   } catch {
     return Response.json({ error: "JSON no vàlid" }, { status: 400 });
+  }
+
+  // Pagament fet: el desem per a les estadístiques i el premi dels influencers.
+  const payment = parseTransactionEvent(event);
+  if (payment) {
+    await recordPayment(payment);
+    return Response.json({ ok: true });
   }
 
   const update = parseSubscriptionEvent(event);

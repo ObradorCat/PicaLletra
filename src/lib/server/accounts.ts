@@ -18,7 +18,8 @@ export function accountsEnabled(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
 }
 
-function adminClient(): SupabaseClient {
+/** Client amb la clau secreta (salta les regles RLS). Només per al servidor. */
+export function adminClient(): SupabaseClient {
   if (admin === undefined) {
     admin = accountsEnabled()
       ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
@@ -54,22 +55,36 @@ export async function userFromRequest(request: Request): Promise<string | null> 
   return data.user.id;
 }
 
-/** Pla i límit de segons de l'usuari, llegits del seu perfil. */
-async function planOf(userId: string): Promise<{ plan: Plan; limitSeconds: number }> {
+/** Premium si paga a Paddle o si té Premium regalat (premium_until) encara vigent. */
+export function effectivePlan(
+  profile: { plan?: string | null; premium_until?: string | null } | null,
+  now = Date.now(),
+): Plan {
+  if (profile?.plan === "premium") return "premium";
+  const until = profile?.premium_until ? Date.parse(profile.premium_until) : NaN;
+  return Number.isFinite(until) && until > now ? "premium" : "free";
+}
+
+/** Pla, límit de segons i si està blocat, llegits del perfil de l'usuari. */
+export async function planOf(userId: string): Promise<{ plan: Plan; limitSeconds: number; blocked: boolean }> {
   const { data, error } = await adminClient()
     .from("profiles")
-    .select("plan, minutes_limit")
+    .select("plan, minutes_limit, premium_until, blocked")
     .eq("id", userId)
     .maybeSingle();
   if (error) throw error;
-  const plan: Plan = data?.plan === "premium" ? "premium" : "free";
+  const plan = effectivePlan(data);
   const custom = data?.minutes_limit;
-  return { plan, limitSeconds: typeof custom === "number" ? custom * 60 : limitSecondsFor(plan) };
+  return {
+    plan,
+    limitSeconds: typeof custom === "number" ? custom * 60 : limitSecondsFor(plan),
+    blocked: Boolean(data?.blocked),
+  };
 }
 
 export async function getUsage(userId: string): Promise<Usage> {
   const db = adminClient();
-  const [{ plan, limitSeconds }, month] = await Promise.all([planOf(userId), db.rpc("current_usage_month")]);
+  const [{ plan, limitSeconds, blocked }, month] = await Promise.all([planOf(userId), db.rpc("current_usage_month")]);
   if (month.error) throw month.error;
   const { data, error } = await db
     .from("usage_months")
@@ -78,7 +93,7 @@ export async function getUsage(userId: string): Promise<Usage> {
     .eq("month", month.data)
     .maybeSingle();
   if (error) throw error;
-  return { plan, usedSeconds: Number(data?.seconds_used ?? 0), limitSeconds };
+  return { plan, usedSeconds: Number(data?.seconds_used ?? 0), limitSeconds, ...(blocked ? { blocked } : {}) };
 }
 
 /**
@@ -86,8 +101,9 @@ export async function getUsage(userId: string): Promise<Usage> {
  * La comprovació i la suma es fan alhora a la base de dades, així dues peticions
  * simultànies no poden passar-se del límit.
  */
-export async function reserveSeconds(userId: string, seconds: number): Promise<Usage | null> {
-  const { plan, limitSeconds } = await planOf(userId);
+export async function reserveSeconds(userId: string, seconds: number): Promise<Usage | "blocked" | null> {
+  const { plan, limitSeconds, blocked } = await planOf(userId);
+  if (blocked) return "blocked";
   const { data, error } = await adminClient().rpc("reserve_seconds", {
     p_user: userId,
     p_seconds: Math.round(seconds * 100) / 100,
@@ -96,6 +112,19 @@ export async function reserveSeconds(userId: string, seconds: number): Promise<U
   if (error) throw error;
   if (data === null) return null;
   return { plan, usedSeconds: Number(data), limitSeconds };
+}
+
+/** Apunta cada tros transcrit (per a les estadístiques del panell). Si falla, no para res. */
+export async function logTranscription(entry: {
+  userId: string | null;
+  jobId: string | null;
+  seconds: number;
+  ok: boolean;
+}): Promise<void> {
+  const { error } = await adminClient()
+    .from("transcriptions")
+    .insert({ user_id: entry.userId, job_id: entry.jobId, seconds: Math.round(entry.seconds * 100) / 100, ok: entry.ok });
+  if (error) console.error("No s'ha pogut apuntar la transcripció", error);
 }
 
 /** Torna els segons si la transcripció ha fallat. */

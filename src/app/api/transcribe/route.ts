@@ -11,7 +11,7 @@
  * descompta la seva durada dels minuts del mes abans d'enviar-lo a transcriure.
  */
 
-import { accountsEnabled, refundSeconds, reserveSeconds, userFromRequest } from "@/lib/server/accounts";
+import { accountsEnabled, logTranscription, refundSeconds, reserveSeconds, userFromRequest } from "@/lib/server/accounts";
 import type { Usage } from "@/lib/plans";
 import { wavDurationSeconds } from "@/lib/wav";
 
@@ -47,6 +47,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "too-big", message: "El tros d'àudio és massa gran." }, { status: 413 });
   }
   const prompt = form.get("prompt");
+  // Identificador del vídeo (tots els trossos d'un mateix vídeo el comparteixen).
+  const rawJob = form.get("job");
+  const jobId = typeof rawJob === "string" && /^[0-9a-f-]{36}$/i.test(rawJob) ? rawJob : null;
 
   // Comptes i límit de minuts.
   let userId: string | null = null;
@@ -65,7 +68,14 @@ export async function POST(request: Request) {
       return Response.json({ error: "bad-audio", message: "L'àudio no té el format esperat." }, { status: 400 });
     }
     seconds = duration;
-    usage = await reserveSeconds(userId, seconds);
+    const reserved = await reserveSeconds(userId, seconds);
+    if (reserved === "blocked") {
+      return Response.json(
+        { error: "blocked", message: "Aquest compte està blocat. Escriu-nos si creus que és un error." },
+        { status: 403 },
+      );
+    }
+    usage = reserved;
     if (!usage) {
       return Response.json(
         { error: "limit", message: "Has arribat al límit de minuts d'aquest mes." },
@@ -92,6 +102,7 @@ export async function POST(request: Request) {
 
   if (!res?.ok) {
     if (userId) await refundSeconds(userId, seconds);
+    if (accountsEnabled()) await logTranscription({ userId, jobId, seconds, ok: false });
     if (!res) {
       return Response.json({ error: "upstream", message: "El servei de transcripció ha fallat." }, { status: 502 });
     }
@@ -121,5 +132,6 @@ export async function POST(request: Request) {
     });
   }
 
+  if (accountsEnabled()) await logTranscription({ userId, jobId, seconds, ok: true });
   return Response.json({ text: data.text ?? "", words: words.filter((w) => w.text), usage });
 }

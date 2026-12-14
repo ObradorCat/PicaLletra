@@ -119,3 +119,151 @@ export async function portalUrl(customerId: string, subscriptionId: string | nul
   if (!url) throw new Error("Paddle no ha tornat l'enllaç del portal.");
   return url;
 }
+
+async function paddleApi<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const res = await fetch(`${apiBase()}${path}`, {
+    method: init.method ?? "GET",
+    headers: {
+      Authorization: `Bearer ${process.env.PADDLE_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: "no-store",
+  });
+  const json = (await res.json().catch(() => ({}))) as { data?: T; error?: { detail?: string; code?: string } };
+  if (!res.ok || json.data === undefined) {
+    throw new PaddleError(json.error?.detail ?? `Paddle ${res.status}`, res.status, json.error?.code);
+  }
+  return json.data;
+}
+
+export class PaddleError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public code?: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Codi de descompte de Paddle, només amb el que mostrem al panell. */
+export interface Discount {
+  id: string;
+  status: "active" | "archived";
+  code: string | null;
+  description: string;
+  type: "percentage" | "flat" | "flat_per_seat";
+  amount: string;
+  currency_code: string | null;
+  recur: boolean;
+  maximum_recurring_intervals: number | null;
+  usage_limit: number | null;
+  times_used: number;
+  expires_at: string | null;
+  enabled_for_checkout: boolean;
+  custom_data: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface NewDiscount {
+  code: string;
+  description: string;
+  /** Percentatge (1-100) o euros, segons el tipus. */
+  type: "percentage" | "flat";
+  amount: number;
+  /** Quants cobraments té descompte: 1 = només el primer; null = sempre. */
+  months: number | null;
+  usageLimit: number | null;
+  expiresAt: string | null;
+  customData?: Record<string, string>;
+}
+
+/** Valida i converteix un descompte nou al format de Paddle. Llança un Error amb el motiu si no és vàlid. */
+export function discountPayload(d: NewDiscount): Record<string, unknown> {
+  const code = d.code.trim().toUpperCase();
+  if (!/^[A-Z0-9]{2,32}$/.test(code)) throw new Error("El codi només pot tenir lletres i números (2-32).");
+  if (!d.description.trim()) throw new Error("Falta una descripció.");
+  if (d.type === "percentage" && !(d.amount > 0 && d.amount <= 100)) throw new Error("El percentatge ha de ser entre 1 i 100.");
+  if (d.type === "flat" && !(d.amount > 0 && d.amount <= 1000)) throw new Error("L'import ha de ser més gran que 0.");
+  if (d.months !== null && !(Number.isInteger(d.months) && d.months >= 1 && d.months <= 36)) {
+    throw new Error("Els mesos han de ser entre 1 i 36.");
+  }
+  if (d.usageLimit !== null && !(Number.isInteger(d.usageLimit) && d.usageLimit >= 1)) {
+    throw new Error("El límit d'usos ha de ser un número sencer.");
+  }
+  if (d.expiresAt !== null && !Number.isFinite(Date.parse(d.expiresAt))) throw new Error("La data no és vàlida.");
+
+  // months = 1 → només el primer pagament; > 1 → recurrent aquests cops; null → per sempre.
+  const recur = d.months === null || d.months > 1;
+  return {
+    code,
+    description: d.description.trim().slice(0, 500),
+    type: d.type,
+    amount: d.type === "percentage" ? String(d.amount) : String(Math.round(d.amount * 100)),
+    currency_code: d.type === "flat" ? "EUR" : null,
+    enabled_for_checkout: true,
+    recur,
+    maximum_recurring_intervals: recur ? d.months : null,
+    usage_limit: d.usageLimit,
+    expires_at: d.expiresAt ? new Date(d.expiresAt).toISOString() : null,
+    custom_data: d.customData ?? null,
+  };
+}
+
+export async function listDiscounts(): Promise<Discount[]> {
+  return paddleApi<Discount[]>("/discounts?status=active,archived&per_page=200&order_by=created_at[DESC]");
+}
+
+export async function createDiscount(d: NewDiscount): Promise<Discount> {
+  return paddleApi<Discount>("/discounts", { method: "POST", body: discountPayload(d) });
+}
+
+export async function setDiscountStatus(id: string, status: "active" | "archived"): Promise<Discount> {
+  if (!/^dsc_[a-z0-9]+$/.test(id)) throw new Error("Id de descompte no vàlid.");
+  return paddleApi<Discount>(`/discounts/${id}`, { method: "PATCH", body: { status } });
+}
+
+/** Pagament completat (avís transaction.completed), amb el que necessitem per a estadístiques i influencers. */
+export interface PaymentEvent {
+  id: string;
+  userId: string | null;
+  subscriptionId: string | null;
+  discountId: string | null;
+  currency: string;
+  totalCents: number;
+  netCents: number;
+  billedAt: string;
+}
+
+export function parseTransactionEvent(event: unknown): PaymentEvent | null {
+  if (!event || typeof event !== "object") return null;
+  const e = event as {
+    event_type?: string;
+    occurred_at?: string;
+    data?: {
+      id?: string;
+      subscription_id?: string | null;
+      discount_id?: string | null;
+      currency_code?: string;
+      billed_at?: string | null;
+      custom_data?: { user_id?: unknown } | null;
+      details?: { totals?: { total?: string; tax?: string } } | null;
+    };
+  };
+  if (e.event_type !== "transaction.completed" || !e.data?.id || !e.data.currency_code) return null;
+  const total = Number(e.data.details?.totals?.total ?? NaN);
+  const tax = Number(e.data.details?.totals?.tax ?? 0);
+  if (!Number.isFinite(total)) return null;
+  const userId = e.data.custom_data?.user_id;
+  return {
+    id: e.data.id,
+    userId: typeof userId === "string" && /^[0-9a-f-]{36}$/i.test(userId) ? userId : null,
+    subscriptionId: e.data.subscription_id ?? null,
+    discountId: e.data.discount_id ?? null,
+    currency: e.data.currency_code,
+    totalCents: Math.round(total),
+    netCents: Math.round(total - (Number.isFinite(tax) ? tax : 0)),
+    billedAt: isoOrNow(e.data.billed_at ?? e.occurred_at),
+  };
+}
