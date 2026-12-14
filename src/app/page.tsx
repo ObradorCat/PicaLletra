@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PhoneScene, PopWords } from "@/components/PhoneScene";
+import { Cinta } from "@/components/Cinta";
+import { FonsPreview } from "@/components/FonsPreview";
 import { ComFunciona } from "@/components/ComFunciona";
 import { Logo, Wordmark } from "@/components/Logo";
 import { StylePicker } from "@/components/StylePicker";
@@ -74,7 +77,7 @@ const btnMain = "pl-btn pl-btn-mel pl-btn-lg";
 export default function Home() {
   return (
     <main className="flex-1 bg-paper text-tinta">
-      <div className="border-b-[3px] border-tinta bg-bitxo">
+      <div className="pl-fons border-b-[3px] border-tinta bg-bitxo">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5 py-5">
           <Logo />
           <div className="flex flex-wrap items-center gap-x-7 gap-y-2 text-[17px] font-semibold">
@@ -107,19 +110,15 @@ export default function Home() {
             </div>
           </div>
           <div className="flex justify-center">
-            <div className="relative w-[min(100%,320px)] rotate-2">
-              <div className="relative aspect-[9/16] overflow-hidden rounded-[36px] border-[3px] border-tinta bg-[#3A2A22] shadow-[6px_6px_0_#1B1410]">
-                <div className="absolute left-1/2 top-[16%] aspect-square w-[38%] -translate-x-1/2 rounded-full bg-[#8A6A55]" />
-                <div className="absolute left-1/2 top-[38%] h-[70%] w-[76%] -translate-x-1/2 rounded-t-[120px] bg-[#6E5242]" />
+            <div className="relative w-[min(100%,320px)]">
+              <PhoneScene pose="saluda">
                 <p
-                  className="font-display absolute inset-x-3 bottom-[18%] m-0 text-center text-[34px] leading-tight text-white"
-                  style={{ WebkitTextStroke: "6px #000", paintOrder: "stroke fill" }}
+                  className="font-display absolute inset-x-3 top-[20%] m-0 text-center text-[clamp(30px,3vw,36px)] leading-[1.1] text-white"
+                  style={{ WebkitTextStroke: "7px #1B1410", paintOrder: "stroke fill" }}
                 >
-                  <span className="pl-kara">bon</span> <span className="pl-kara [animation-delay:1s]">dia,</span>{" "}
-                  <span className="pl-kara [animation-delay:2s]">bona</span>{" "}
-                  <span className="pl-kara [animation-delay:3s]">gent!</span>
+                  <PopWords text="bon dia, bona gent!" />
                 </p>
-              </div>
+              </PhoneScene>
               <span className="absolute -bottom-4 -right-3 -rotate-3 rounded-full border-[3px] border-tinta bg-mel px-4 py-2 font-bold shadow-[3px_3px_0_#1B1410]">
                 Sense marca d&apos;aigua
               </span>
@@ -127,17 +126,14 @@ export default function Home() {
           </div>
         </header>
       </div>
+      <Cinta />
+      <FonsPreview />
 
       <ComFunciona />
 
-      <section id="estils" className="border-y-[3px] border-tinta bg-bitxo">
-        <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-24">
-          <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Que els subtítols també tinguin flow</h2>
+      <section id="estils" className="pl-fons border-y-[3px] border-tinta bg-bitxo">
+        <div className="mx-auto max-w-6xl px-5 py-20">
           <StylePicker />
-          <p className="m-0 max-w-[34em] text-lg font-medium leading-normal">
-            I això només és el començament: a l&apos;editor pots canviar la lletra, el color i la mida de cada estil, i
-            n&apos;anirem afegint de nous.
-          </p>
         </div>
       </section>
 
@@ -161,7 +157,7 @@ export default function Home() {
         </ul>
       </section>
 
-      <section id="preguntes" className="border-y-[3px] border-tinta bg-bitxo">
+      <section id="preguntes" className="pl-fons border-y-[3px] border-tinta bg-bitxo">
         <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
             <h2 className="font-display m-0 text-[clamp(36px,4vw,52px)] leading-tight">Preguntes freqüents</h2>
@@ -201,7 +197,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t-[3px] border-tinta bg-bitxo">
+      <footer className="pl-fons border-t-[3px] border-tinta bg-bitxo">
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-6 px-5 py-14">
           <Wordmark tone="red" className="text-6xl" />
           <p className="m-0 max-w-[24em] text-lg font-semibold leading-normal">El català, lletra a lletra.</p>
