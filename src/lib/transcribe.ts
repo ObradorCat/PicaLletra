@@ -35,6 +35,7 @@ export async function transcribeFile(
   const samples = await extractAudio(file);
   const chunks = splitOnSilence(samples);
   const words: Word[] = [];
+  const job = crypto.randomUUID();
   let done = 0;
   onProgress({ stage: "transcribing", done, total: chunks.length });
 
@@ -48,6 +49,7 @@ export async function transcribeFile(
       const chunk = chunks[i];
       const form = new FormData();
       form.append("file", encodeWav(chunk.samples), "audio.wav");
+      form.append("job", job);
       // Una pista de context ajuda Whisper a mantenir el català i els noms propis.
       form.append("prompt", `Transcripció en català. ${vocabulary}`.trim());
       const res = await fetch("/api/transcribe", {
@@ -60,6 +62,7 @@ export async function transcribeFile(
       if (res.status === 501) throw new NoKeyError(data.message);
       if (res.status === 401) throw new LoginRequiredError(data.message);
       if (res.status === 402) throw new LimitReachedError(data.message);
+      if (res.status === 403) throw new Error(data.message ?? "Aquest compte està blocat.");
       if (data.usage) onUsage?.(data.usage as Usage);
       if (!res.ok) throw new Error(data.message ?? "No s'ha pogut transcriure.");
       results[i] = (data.words as Word[]).map((w) => ({
