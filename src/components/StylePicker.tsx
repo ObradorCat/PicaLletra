@@ -77,7 +77,7 @@ export function StylePicker() {
     <div className="grid items-center gap-x-14 gap-y-10 md:grid-cols-[1fr_minmax(0,320px)]">
       <div className="flex min-w-0 flex-col gap-6">
         <h2 className="font-display m-0 text-[clamp(36px,4.2vw,56px)] leading-tight">Que els subtítols també tinguin flow</h2>
-        <div role="group" aria-label="Estils de subtítol" className="grid gap-3 sm:grid-cols-2">
+        <div role="group" aria-label="Estils de subtítol" className="grid grid-cols-2 gap-3">
           {STYLES.map((s) => {
             const on = s.id === current;
             return (
@@ -86,17 +86,20 @@ export function StylePicker() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setCurrent(s.id)}
-                className={`flex cursor-pointer flex-col gap-1 rounded-[20px] border-[3px] border-tinta px-5 py-4 text-left transition-transform hover:-translate-y-0.5 ${
+                className={`flex cursor-pointer flex-col gap-1 rounded-[20px] border-[3px] border-tinta px-4 py-3 text-left transition-transform sm:px-5 sm:py-4 hover:-translate-y-0.5 ${
                   on ? "bg-mel shadow-[4px_5px_0_#1B1410]" : "bg-paper shadow-[2px_3px_0_#1B1410]"
                 }`}
               >
                 <span className="text-xl font-bold">{s.name}</span>
-                <span className="text-[15px] leading-snug">{s.text}</span>
+                <span className="hidden text-[15px] leading-snug sm:block">{s.text}</span>
               </button>
             );
           })}
         </div>
-        <p className="m-0 max-w-[34em] text-lg font-medium leading-normal">
+        <p className="m-0 border-t-2 border-tinta pt-4 text-lg leading-normal sm:hidden" aria-live="polite">
+          {style.text}
+        </p>
+        <p className="m-0 hidden max-w-[34em] text-lg font-medium leading-normal md:block">
           I això només és el començament: a l&apos;editor pots canviar la lletra, el color i la mida de cada estil, i
           n&apos;anirem afegint de nous.
         </p>
