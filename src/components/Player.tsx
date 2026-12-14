@@ -78,7 +78,7 @@ export const Player = forwardRef<PlayerHandle, Props>(function Player(
   }, [onTime]);
 
   return (
-    <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-2xl bg-black">
+    <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-[28px] border-[3px] border-tinta bg-tinta shadow-[4px_4px_0_#1B1410]">
       <video
         ref={videoRef}
         src={src}

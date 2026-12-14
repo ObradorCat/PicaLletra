@@ -147,10 +147,11 @@ export function Editor() {
     return (
       <Shell step={1}>
         <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-5 py-10">
+          <div className="pl-card p-6 sm:p-10">
           <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
             Quin vídeo subtitulem?
           </h1>
-          <p className="mt-3 text-boira">
+          <p className="mt-3 text-tinta/80">
             El vídeo no surt del teu dispositiu: els subtítols s&apos;hi enganxen allà mateix. Només n&apos;enviem
             l&apos;àudio per transcriure&apos;l.
           </p>
@@ -160,10 +161,13 @@ export function Editor() {
               e.preventDefault();
               chooseFile(e.dataTransfer.files[0]);
             }}
-            className="mt-8 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-bitxo/60 bg-tinta-2 px-6 py-16 text-center hover:border-mel"
+            className="mt-8 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-3xl border-[3px] border-dashed border-tinta bg-white px-6 py-14 text-center hover:bg-crema-2"
           >
-            <span className="font-display text-lg font-semibold">Arrossega el vídeo aquí</span>
-            <span className="mt-2 text-sm text-boira">o toca per triar-lo · MP4, MOV, WebM</span>
+            <span aria-hidden="true" className="mb-3 grid h-16 w-16 place-items-center rounded-full border-[3px] border-tinta bg-mel text-3xl font-bold shadow-[3px_3px_0_#1B1410]">
+              ↑
+            </span>
+            <span className="text-xl font-bold">Arrossega el vídeo aquí</span>
+            <span className="mt-2 text-sm text-tinta/70">o toca per triar-lo · MP4, MOV, WebM</span>
             <input
               type="file"
               accept="video/*,audio/*"
@@ -172,6 +176,7 @@ export function Editor() {
             />
           </label>
           {error && <ErrorBox>{error}</ErrorBox>}
+          </div>
         </div>
       </Shell>
     );
@@ -187,21 +192,21 @@ export function Editor() {
               type="button"
               onClick={undo}
               disabled={!history.length}
-              className="rounded-full px-3 py-2 text-sm text-boira hover:text-white disabled:opacity-30"
+              className="rounded-full px-3 py-2 text-sm font-semibold hover:underline disabled:opacity-40"
             >
               Desfés
             </button>
             <button
               type="button"
               onClick={() => downloadBlob(new Blob([toSRT(cues)], { type: "text/plain" }), `${baseName}.srt`)}
-              className="rounded-full border border-linia px-4 py-2 text-sm font-medium hover:border-white"
+              className="pl-btn text-sm"
             >
               Baixa .srt
             </button>
             <button
               type="button"
               onClick={() => downloadBlob(new Blob([toVTT(cues)], { type: "text/vtt" }), `${baseName}.vtt`)}
-              className="hidden rounded-full border border-linia px-4 py-2 text-sm font-medium hover:border-white sm:block"
+              className="pl-btn hidden text-sm sm:inline-flex"
             >
               .vtt
             </button>
@@ -209,7 +214,7 @@ export function Editor() {
               type="button"
               onClick={startExport}
               disabled={!!exporting || !cues.length}
-              className="rounded-full bg-mel px-5 py-2 text-sm font-bold text-tinta hover:brightness-110 disabled:opacity-50"
+              className="pl-btn pl-btn-mel"
             >
               Exporta el vídeo
             </button>
@@ -229,10 +234,10 @@ export function Editor() {
               onDuration={setDuration}
             />
           )}
-          <p className="mt-2 truncate text-center text-xs text-boira">{file?.name}</p>
+          <p className="mt-2 truncate text-center text-sm font-semibold">{file?.name}</p>
         </div>
 
-        <aside className="flex min-h-0 flex-col lg:h-[calc(100vh-7rem)]">
+        <aside className="pl-card flex min-h-0 flex-col p-4 lg:h-[calc(100vh-8rem)]">
           {error && <ErrorBox>{error}</ErrorBox>}
 
           {phase === "setup" && (
@@ -245,42 +250,42 @@ export function Editor() {
                     setStyle({ ...DEFAULT_STYLE, ...saved.style });
                     setPhase("edit");
                   }}
-                  className="w-full rounded-2xl border border-bitxo bg-bitxo/15 p-4 text-left hover:bg-bitxo/25"
+                  className="w-full rounded-2xl border-2 border-tinta bg-mel p-4 text-left shadow-[3px_3px_0_#1B1410]"
                 >
                   <span className="font-semibold">Continua on ho vas deixar</span>
-                  <span className="block text-sm text-boira">
+                  <span className="block text-sm text-tinta/70">
                     {saved.cues.length} subtítols desats el {new Date(saved.savedAt).toLocaleString("ca")}
                   </span>
                 </button>
               )}
 
-              <div className="rounded-2xl border border-linia bg-tinta-2 p-5">
+              <div className="rounded-2xl border-2 border-tinta bg-white p-5">
                 <h2 className="font-display text-lg font-semibold">Transcriu en català</h2>
-                <p className="mt-1 text-sm text-boira">
+                <p className="mt-1 text-sm text-tinta/70">
                   Escoltem el vídeo i t&apos;escrivim els subtítols paraula a paraula.
                 </p>
                 <label className="mt-4 block text-sm">
-                  Noms o paraules difícils <span className="text-boira">(opcional)</span>
+                  Noms o paraules difícils <span className="text-tinta/70">(opcional)</span>
                   <input
                     value={vocabulary}
                     onChange={(e) => setVocabulary(e.target.value)}
                     placeholder="p. ex. Picalletra, Vilafranca, Txell"
-                    className="mt-1 w-full rounded-lg border border-linia bg-tinta px-3 py-2 text-sm placeholder:text-boira/60"
+                    className="mt-1 w-full rounded-lg border-2 border-tinta bg-white px-3 py-2 text-sm placeholder:text-tinta/50"
                   />
                 </label>
                 <button
                   type="button"
                   onClick={startTranscription}
-                  className="mt-4 w-full rounded-full bg-mel px-5 py-3 font-bold text-tinta hover:brightness-110"
+                  className="pl-btn pl-btn-mel pl-btn-lg mt-4 w-full"
                 >
                   Fes-me els subtítols
                 </button>
               </div>
 
               {noKey && (
-                <div className="rounded-2xl border border-bitxo/50 bg-tinta-2 p-5 text-sm">
+                <div className="rounded-2xl border-2 border-tinta bg-white p-5 text-sm">
                   <p className="font-semibold">La transcripció automàtica encara no està activada.</p>
-                  <p className="mt-1 text-boira">
+                  <p className="mt-1 text-tinta/70">
                     Mentrestant, pots provar l&apos;editor amb uns subtítols d&apos;exemple.
                   </p>
                   <button
@@ -289,7 +294,7 @@ export function Editor() {
                       setCues(demoCues(duration, style.maxWords), false);
                       setPhase("edit");
                     }}
-                    className="mt-3 rounded-full bg-bitxo px-4 py-2 font-semibold text-white"
+                    className="pl-btn pl-btn-mel mt-3"
                   >
                     Prova amb subtítols d&apos;exemple
                   </button>
@@ -300,7 +305,7 @@ export function Editor() {
                 <button
                   type="button"
                   onClick={() => srtInput.current?.click()}
-                  className="rounded-full border border-linia px-4 py-2 hover:border-white"
+                  className="pl-btn text-sm"
                 >
                   Ja tinc un .srt
                 </button>
@@ -310,14 +315,14 @@ export function Editor() {
                     setCues([], false);
                     setPhase("edit");
                   }}
-                  className="rounded-full border border-linia px-4 py-2 hover:border-white"
+                  className="pl-btn text-sm"
                 >
                   Començo en blanc
                 </button>
                 <button
                   type="button"
                   onClick={() => setPhase("pick")}
-                  className="rounded-full px-4 py-2 text-boira hover:text-white"
+                  className="rounded-full px-4 py-2 font-semibold hover:underline"
                 >
                   Canvia de vídeo
                 </button>
@@ -333,14 +338,14 @@ export function Editor() {
           )}
 
           {phase === "working" && (
-            <div className="rounded-2xl border border-linia bg-tinta-2 p-6" role="status" aria-live="polite">
+            <div className="rounded-2xl border-2 border-tinta bg-white p-6" role="status" aria-live="polite">
               <h2 className="font-display text-lg font-semibold">Escoltant el vídeo…</h2>
-              <p className="mt-2 text-sm text-boira">
+              <p className="mt-2 text-sm text-tinta/70">
                 {progress?.stage === "transcribing"
                   ? `Transcrivint: ${progress.done} de ${progress.total} trossos`
                   : "Traient l'àudio del vídeo"}
               </p>
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-tinta-3">
+              <div className="mt-4 h-4 overflow-hidden rounded-full border-2 border-tinta bg-crema-2">
                 <div
                   className="h-full rounded-full bg-mel transition-all"
                   style={{
@@ -356,16 +361,14 @@ export function Editor() {
 
           {phase === "edit" && (
             <>
-              <div className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-tinta-2 p-1">
+              <div className="mb-4 grid grid-cols-2 gap-2">
                 {(["text", "style"] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setTab(t)}
                     aria-pressed={tab === t}
-                    className={`rounded-full py-2 text-sm font-semibold ${
-                      tab === t ? "bg-white text-tinta" : "text-boira hover:text-white"
-                    }`}
+                    className="pl-chip"
                   >
                     {t === "text" ? "Text" : "Estil"}
                   </button>
@@ -392,27 +395,27 @@ export function Editor() {
       </div>
 
       {exporting && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-tinta/85 p-6 backdrop-blur" role="dialog" aria-modal="true" aria-labelledby="export-title">
-          <div className="w-full max-w-md rounded-3xl border border-linia bg-tinta-2 p-7 text-center">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-tinta/70 p-6" role="dialog" aria-modal="true" aria-labelledby="export-title">
+          <div className="pl-card w-full max-w-md p-7 text-center">
             <h2 id="export-title" className="font-display text-xl font-bold">
               Cremant els subtítols…
             </h2>
-            <p className="mt-2 text-sm text-boira">
+            <p className="mt-2 text-sm text-tinta/70">
               Es fa al teu dispositiu i tarda el mateix que dura el vídeo. No canviïs de pestanya mentrestant.
             </p>
-            <div className="mt-6 h-3 overflow-hidden rounded-full bg-tinta-3">
+            <div className="mt-6 h-5 overflow-hidden rounded-full border-2 border-tinta bg-crema-2">
               <div className="h-full bg-mel transition-all" style={{ width: `${Math.round(exporting.fraction * 100)}%` }} />
             </div>
             <p className="mt-2 font-mono text-sm">{Math.round(exporting.fraction * 100)}%</p>
             <button
               type="button"
               onClick={() => exporting.handle.cancel()}
-              className="mt-5 rounded-full border border-linia px-5 py-2 text-sm hover:border-white"
+              className="pl-btn mt-5"
             >
               Cancel·la
             </button>
             {pickMimeType()?.includes("webm") && (
-              <p className="mt-4 text-xs text-boira">
+              <p className="mt-4 text-xs text-tinta/70">
                 Aquest navegador exporta en WebM. Per a MP4, fes servir Chrome o Safari actualitzats.
               </p>
             )}
@@ -428,7 +431,7 @@ const STEPS = ["Puja", "Revisa", "Exporta"] as const;
 function Shell({ children, actions, step }: { children: React.ReactNode; actions?: React.ReactNode; step: 1 | 2 | 3 }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-linia px-4 py-4 lg:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-tinta px-4 py-3 lg:px-6">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <Logo />
           <ol className="m-0 flex list-none items-center gap-1 p-0 text-sm font-semibold" aria-label="Passos">
@@ -437,10 +440,14 @@ function Shell({ children, actions, step }: { children: React.ReactNode; actions
               const state = n < step ? "done" : n === step ? "now" : "next";
               return (
                 <li key={label} className="flex items-center gap-1" aria-current={state === "now" ? "step" : undefined}>
-                  {i > 0 && <span aria-hidden="true" className="mx-1 h-0.5 w-4 bg-linia" />}
+                  {i > 0 && <span aria-hidden="true" className="mx-1 h-0.5 w-4 bg-tinta" />}
                   <span
-                    className={`rounded-full px-3 py-1.5 ${
-                      state === "now" ? "bg-mel text-tinta" : state === "done" ? "text-white" : "text-boira"
+                    className={`rounded-full border-2 px-3 py-1 ${
+                      state === "now"
+                        ? "border-tinta bg-mel shadow-[2px_2px_0_#1B1410]"
+                        : state === "done"
+                          ? "border-tinta bg-paper"
+                          : "border-transparent"
                     }`}
                   >
                     {n}. {label}
@@ -459,7 +466,7 @@ function Shell({ children, actions, step }: { children: React.ReactNode; actions
 
 function ErrorBox({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="mb-4 mt-4 rounded-xl border border-red-400/50 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+    <p role="alert" className="mb-4 mt-4 rounded-xl border-2 border-tinta bg-white px-4 py-3 text-sm font-semibold text-[#A3200A]">
       {children}
     </p>
   );

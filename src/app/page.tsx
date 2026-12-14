@@ -69,14 +69,14 @@ const FAQ = [
   },
 ];
 
-const btnDark = "inline-flex min-h-14 items-center rounded-2xl bg-tinta px-7 text-lg font-bold text-paper hover:bg-tinta-3";
+const btnMain = "pl-btn pl-btn-mel pl-btn-lg";
 
 export default function Home() {
   return (
     <main className="flex-1 bg-paper text-tinta">
-      <div className="border-b-4 border-tinta bg-bitxo">
+      <div className="border-b-[3px] border-tinta bg-bitxo">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5 py-5">
-          <Logo tone="red" />
+          <Logo />
           <div className="flex flex-wrap items-center gap-x-7 gap-y-2 text-[17px] font-semibold">
             <a href="#com" className="hover:underline">
               Com funciona
@@ -87,7 +87,7 @@ export default function Home() {
             <a href="#preguntes" className="hover:underline">
               Preguntes
             </a>
-            <Link href="/editor" className="rounded-2xl bg-tinta px-5 py-3 text-paper hover:bg-tinta-3">
+            <Link href="/editor" className="pl-btn pl-btn-mel">
               Comença gratis
             </Link>
           </div>
@@ -103,15 +103,15 @@ export default function Home() {
               pots retocar, i sense marques d&apos;aigua.
             </p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link href="/editor" className={btnDark}>
+              <Link href="/editor" className={btnMain}>
                 Comença gratis
               </Link>
               <span className="text-[17px] font-semibold">Sense registre. Sense marca d&apos;aigua. Sense històries.</span>
             </div>
           </div>
           <div className="flex justify-center">
-            <div className="w-[min(100%,320px)] rotate-3">
-              <div className="relative aspect-[9/16] overflow-hidden rounded-[40px] border-[5px] border-tinta bg-[#3A2A22]">
+            <div className="relative w-[min(100%,320px)] rotate-2">
+              <div className="relative aspect-[9/16] overflow-hidden rounded-[36px] border-[3px] border-tinta bg-[#3A2A22] shadow-[6px_6px_0_#1B1410]">
                 <div className="absolute left-1/2 top-[16%] aspect-square w-[38%] -translate-x-1/2 rounded-full bg-[#8A6A55]" />
                 <div className="absolute left-1/2 top-[38%] h-[70%] w-[76%] -translate-x-1/2 rounded-t-[120px] bg-[#6E5242]" />
                 <p
@@ -123,6 +123,9 @@ export default function Home() {
                   <span className="pl-kara [animation-delay:3s]">gent!</span>
                 </p>
               </div>
+              <span className="absolute -bottom-4 -right-3 -rotate-3 rounded-full border-[3px] border-tinta bg-mel px-4 py-2 font-bold shadow-[3px_3px_0_#1B1410]">
+                Sense marca d&apos;aigua
+              </span>
             </div>
           </div>
         </header>
@@ -139,11 +142,11 @@ export default function Home() {
         <Auca />
       </section>
 
-      <section id="estils" className="border-t-4 border-tinta bg-tinta text-paper">
+      <section id="estils" className="border-y-[3px] border-tinta bg-bitxo">
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-24">
           <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Que els subtítols també tinguin flow</h2>
           <StylePicker />
-          <p className="m-0 max-w-[34em] text-lg leading-normal text-boira">
+          <p className="m-0 max-w-[34em] text-lg font-medium leading-normal">
             I això només és el començament: a l&apos;editor pots canviar la lletra, el color i la mida de cada estil, i
             n&apos;anirem afegint de nous.
           </p>
@@ -160,17 +163,17 @@ export default function Home() {
             al diccionari. Picalletra neix precisament per això.
           </p>
         </div>
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-x-12 gap-y-10 p-0">
-          {ADVANTAGES.map((a) => (
-            <li key={a.title} className="border-t-4 border-tinta pt-5">
-              <h3 className="m-0 text-2xl font-bold tracking-tight">{a.title}</h3>
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-6 p-0">
+          {ADVANTAGES.map((a, i) => (
+            <li key={a.title} className={`pl-card p-6 ${i % 3 === 1 ? "bg-mel" : ""}`}>
+              <h3 className="m-0 text-[22px] font-bold tracking-tight">{a.title}</h3>
               <p className="mb-0 mt-2 text-lg leading-normal">{a.text}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section id="preguntes" className="border-t-4 border-tinta bg-mel">
+      <section id="preguntes" className="border-y-[3px] border-tinta bg-bitxo">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-[1fr_1.6fr]">
           <div>
             <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Preguntes freqüents</h2>
@@ -178,38 +181,38 @@ export default function Home() {
               El que ens pregunten els creadors abans de pujar el primer vídeo.
             </p>
           </div>
-          <div className="border-t-4 border-tinta">
+          <div className="flex flex-col gap-4">
             {FAQ.map((f) => (
-              <details key={f.q} className="group border-b-4 border-tinta">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-xl font-bold [&::-webkit-details-marker]:hidden">
+              <details key={f.q} className="group pl-card px-5">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">
                   {f.q}
                   <span aria-hidden="true" className="font-display text-3xl leading-none transition-transform group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mb-5 mt-0 max-w-[36em] text-lg leading-normal">{f.a}</p>
+                <p className="mb-5 mt-0 max-w-[36em] border-t-2 border-tinta pt-4 text-[17px] leading-normal">{f.a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="border-t-4 border-tinta bg-bitxo">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 py-24">
-          <h2 className="font-display m-0 max-w-[14em] text-[clamp(40px,5.4vw,76px)] leading-none">
+      <section className="mx-auto max-w-6xl px-5 py-24">
+        <div className="flex flex-col items-start gap-6 rounded-[32px] border-[3px] border-tinta bg-tinta p-8 text-paper shadow-[6px_6px_0_#FF4A1C] sm:p-14">
+          <h2 className="font-display m-0 max-w-[14em] text-[clamp(38px,5vw,68px)] leading-none">
             El català necessita més vídeos. No més hores editant.
           </h2>
-          <p className="m-0 text-2xl font-bold">Tu crea. Picalletra subtitula.</p>
-          <Link href="/editor" className={btnDark}>
+          <p className="m-0 text-2xl font-bold text-mel">Tu crea. Picalletra subtitula.</p>
+          <Link href="/editor" className={btnMain}>
             Va, comencem!
           </Link>
           <span className="text-[17px] font-semibold">Gratis i sense marca d&apos;aigua.</span>
         </div>
       </section>
 
-      <footer className="border-t-4 border-tinta bg-tinta text-paper">
+      <footer className="border-t-[3px] border-tinta bg-bitxo">
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-6 px-5 py-14">
-          <Wordmark className="text-6xl" />
+          <Wordmark tone="red" className="text-6xl" />
           <p className="m-0 max-w-[24em] text-lg font-semibold leading-normal">El català, lletra a lletra.</p>
         </div>
       </footer>

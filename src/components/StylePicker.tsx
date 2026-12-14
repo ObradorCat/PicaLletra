@@ -67,14 +67,15 @@ function Caption({ id }: { id: StyleId }) {
   }
 }
 
-/** Mostra en directe de cada estil de subtítol: tries un botó i canvia el vídeo. */
+/** Mostra en directe de cada estil de subtítol: tries un estil i canvia el vídeo. */
 export function StylePicker() {
   const [current, setCurrent] = useState<StyleId>("mel");
   const style = STYLES.find((s) => s.id === current)!;
   const [bg, head, body] = style.scene;
   return (
     <div className="grid items-center gap-10 md:grid-cols-[1fr_minmax(0,340px)]">
-      <div className="flex flex-col gap-6">
+      <div className="pl-card flex flex-col gap-5 p-6 sm:p-8">
+        <h3 className="m-0 text-2xl font-bold">Tria un estil</h3>
         <div role="group" aria-label="Estils de subtítol" className="flex flex-wrap gap-3">
           {STYLES.map((s) => (
             <button
@@ -82,20 +83,21 @@ export function StylePicker() {
               type="button"
               aria-pressed={s.id === current}
               onClick={() => setCurrent(s.id)}
-              className={`font-display min-h-12 rounded-2xl border-4 px-6 text-2xl ${
-                s.id === current ? "border-mel bg-mel text-tinta" : "border-paper text-paper hover:border-mel hover:text-mel"
-              }`}
+              className="pl-chip min-w-24 text-lg"
             >
               {s.name}
             </button>
           ))}
         </div>
-        <p className="m-0 max-w-[26em] text-xl leading-normal text-paper" aria-live="polite">
+        <p className="m-0 border-t-2 border-tinta pt-4 text-lg leading-normal" aria-live="polite">
           {style.text}
         </p>
       </div>
-      <div className="mx-auto w-[min(100%,340px)]">
-        <div className="relative aspect-[9/16] overflow-hidden rounded-[36px] border-4 border-paper" style={{ background: bg }}>
+      <div className="mx-auto w-[min(100%,340px)] rotate-2">
+        <div
+          className="relative aspect-[9/16] overflow-hidden rounded-[32px] border-[3px] border-tinta shadow-[6px_6px_0_#1B1410]"
+          style={{ background: bg }}
+        >
           <div className="absolute left-1/2 top-[16%] aspect-square w-[40%] -translate-x-1/2 rounded-full" style={{ background: head }} />
           <div className="absolute left-1/2 top-[40%] h-[70%] w-[80%] -translate-x-1/2 rounded-t-[120px]" style={{ background: body }} />
           <Caption id={current} />
