@@ -65,6 +65,8 @@ export function PremiumBox({ account }: { account: Account }) {
       items: [{ priceId: config.priceIds[period], quantity: 1 }],
       customer: account.email ? { email: account.email } : undefined,
       customData: { user_id: account.session.user.id },
+      // Si ha vingut d'un influencer, el seu descompte ja surt aplicat.
+      ...(account.discountId ? { discountId: account.discountId } : {}),
       settings: { displayMode: "overlay", theme: "light" },
     });
   }

@@ -10,6 +10,8 @@ export interface Usage {
   usedSeconds: number;
   /** Segons que permet el pla cada mes. */
   limitSeconds: number;
+  /** true si un administrador ha blocat el compte. */
+  blocked?: boolean;
 }
 
 /** Arrodoneix cap amunt a minuts sencers, com es mostra a la pantalla. */
