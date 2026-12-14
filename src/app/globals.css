@@ -135,6 +135,13 @@ body {
     animation: pl-pop-in var(--pl-pop-dur) var(--pl-pop);
   }
 
+  /* Xips amb pastilla que llisca (Motion): la pastilla fa de fons. */
+  .pl-chip-pill[aria-pressed="true"] {
+    background: transparent;
+    box-shadow: none;
+    animation: none;
+  }
+
   /* Targetes que s'aixequen una mica en passar-hi el ratolí. */
   .pl-lift {
     transition:
@@ -257,21 +264,6 @@ input[type="range"] {
   from {
     opacity: 0;
   }
-}
-
-/* El mòbil de la portada arriba girant i s'assenta al seu lloc. */
-@keyframes pl-phone-in {
-  from {
-    translate: 0 28px;
-    rotate: 8deg;
-  }
-  to {
-    translate: 0 0;
-    rotate: 2deg;
-  }
-}
-.pl-phone-in {
-  animation: pl-phone-in 900ms var(--pl-settle) both;
 }
 
 /* Si algú prefereix menys moviment, ho deixem quiet: només canvis de color i opacitat. */

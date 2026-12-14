@@ -1,6 +1,8 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useState } from "react";
+import { springs } from "./motion/springs";
 
 const outline = { WebkitTextStroke: "6px #000", paintOrder: "stroke fill" } as const;
 
@@ -92,9 +94,18 @@ export function StylePicker() {
               type="button"
               aria-pressed={s.id === current}
               onClick={() => setCurrent(s.id)}
-              className="pl-chip min-w-24 text-lg"
+              className="pl-chip pl-chip-pill relative min-w-24 text-lg"
             >
-              {s.name}
+              {/* La pastilla groga llisca d'un estil a l'altre amb una molla. */}
+              {s.id === current && (
+                <motion.span
+                  layoutId="style-pill"
+                  aria-hidden="true"
+                  className="absolute -inset-[2px] rounded-full border-2 border-tinta bg-mel shadow-[3px_3px_0_#1B1410]"
+                  transition={springs.settle}
+                />
+              )}
+              <span className="relative">{s.name}</span>
             </button>
           ))}
         </div>

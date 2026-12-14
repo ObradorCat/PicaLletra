@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ComFunciona } from "@/components/ComFunciona";
 import { Logo, Wordmark } from "@/components/Logo";
 import { StylePicker } from "@/components/StylePicker";
+import { HeroPhone } from "@/components/motion/HeroPhone";
+import { Reveal } from "@/components/motion/Reveal";
 
 const ADVANTAGES = [
   {
@@ -107,7 +109,7 @@ export default function Home() {
             </div>
           </div>
           <div className="flex justify-center">
-            <div className="pl-phone-in relative w-[min(100%,320px)] rotate-2">
+            <HeroPhone className="relative w-[min(100%,320px)]">
               <div className="relative aspect-[9/16] overflow-hidden rounded-[36px] border-[3px] border-tinta bg-[#3A2A22] shadow-[6px_6px_0_#1B1410]">
                 <div className="absolute left-1/2 top-[16%] aspect-square w-[38%] -translate-x-1/2 rounded-full bg-[#8A6A55]" />
                 <div className="absolute left-1/2 top-[38%] h-[70%] w-[76%] -translate-x-1/2 rounded-t-[120px] bg-[#6E5242]" />
@@ -123,7 +125,7 @@ export default function Home() {
               <span className="absolute -bottom-4 -right-3 -rotate-3 rounded-full border-[3px] border-tinta bg-mel px-4 py-2 font-bold shadow-[3px_3px_0_#1B1410]">
                 Sense marca d&apos;aigua
               </span>
-            </div>
+            </HeroPhone>
           </div>
         </header>
       </div>
@@ -133,7 +135,9 @@ export default function Home() {
       <section id="estils" className="border-y-[3px] border-tinta bg-bitxo">
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-24">
           <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Que els subtítols també tinguin flow</h2>
-          <StylePicker />
+          <Reveal>
+            <StylePicker />
+          </Reveal>
           <p className="m-0 max-w-[34em] text-lg font-medium leading-normal">
             I això només és el començament: a l&apos;editor pots canviar la lletra, el color i la mida de cada estil, i
             n&apos;anirem afegint de nous.
@@ -153,10 +157,12 @@ export default function Home() {
         </div>
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-6 p-0">
           {ADVANTAGES.map((a, i) => (
-            <li key={a.title} className={`pl-card pl-lift p-6 ${i % 3 === 1 ? "bg-mel" : ""}`}>
-              <h3 className="m-0 text-[22px] font-bold tracking-tight">{a.title}</h3>
-              <p className="mb-0 mt-2 text-lg leading-normal">{a.text}</p>
-            </li>
+            <Reveal as="li" key={a.title} delay={(i % 3) * 0.06}>
+              <div className={`pl-card pl-lift h-full p-6 ${i % 3 === 1 ? "bg-mel" : ""}`}>
+                <h3 className="m-0 text-[22px] font-bold tracking-tight">{a.title}</h3>
+                <p className="mb-0 mt-2 text-lg leading-normal">{a.text}</p>
+              </div>
+            </Reveal>
           ))}
         </ul>
       </section>
@@ -170,8 +176,9 @@ export default function Home() {
             </p>
           </div>
           <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FAQ.map((f) => (
-              <details key={f.q} className="group pl-card px-4">
+            {FAQ.map((f, i) => (
+              <Reveal key={f.q} delay={(i % 3) * 0.05}>
+              <details className="group pl-card px-4">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-bold leading-snug [&::-webkit-details-marker]:hidden">
                   {f.q}
                   <span aria-hidden="true" className="font-display text-2xl leading-none transition-transform duration-(--pl-settle-dur) ease-(--pl-settle) group-open:rotate-45">
@@ -180,6 +187,7 @@ export default function Home() {
                 </summary>
                 <p className="pl-rise mb-4 mt-0 border-t-2 border-tinta pt-3 text-[15px] leading-normal">{f.a}</p>
               </details>
+              </Reveal>
             ))}
           </div>
         </div>
