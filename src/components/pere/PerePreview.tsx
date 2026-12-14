@@ -44,9 +44,9 @@ export function PerePreview({ svg }: { svg: string }) {
         Model tret directament del dibuix oficial, tallat per peces. Compara&apos;l amb la referència.
       </p>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
-        <section className="pl-card order-first p-4 md:order-none" aria-labelledby="anim-title">
-          <h2 id="anim-title" className="text-lg font-bold">
+      <div className="mt-6 grid gap-6 md:grid-cols-2 md:items-start">
+        <section className="pl-card order-first overflow-hidden md:order-none" aria-labelledby="anim-title">
+          <h2 id="anim-title" className="px-4 pt-4 text-lg font-bold">
             {mode === "idle" ? "En Pere en repòs" : "Cares i rig"}
           </h2>
           <Pere
@@ -58,10 +58,10 @@ export function PerePreview({ svg }: { svg: string }) {
             face={face}
             headTilt={tilt}
             showPivots={pivots}
-            className="mt-3 aspect-[640/650] w-full [&>svg]:h-full [&>svg]:w-full"
+            className="mt-1 block aspect-[640/630] w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
           />
           {reduced && (
-            <p className="mt-2 rounded-lg bg-mel px-3 py-2 text-sm font-semibold">
+            <p className="border-t-3 border-tinta bg-mel px-4 py-2 text-sm font-semibold">
               Tens activat «reduir el moviment»: en Pere es queda quiet.
             </p>
           )}
@@ -175,8 +175,11 @@ export function PerePreview({ svg }: { svg: string }) {
         <div className="mt-3 flex flex-wrap items-end gap-6">
           {[64, 120, 200].map((size) => (
             <div key={size} className="text-center text-sm font-semibold">
-              <div style={{ width: size, height: size }}>
-                <Pere svg={svg} className="h-full w-full [&>svg]:h-full [&>svg]:w-full" />
+              <div
+                className="overflow-hidden rounded-2xl border-2 border-tinta bg-crema-2"
+                style={{ width: size, height: size }}
+              >
+                <Pere svg={svg} className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full" />
               </div>
               <span>{size} px</span>
             </div>

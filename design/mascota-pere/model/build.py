@@ -150,11 +150,23 @@ cls = classify("saluda.png")
 H, W = cls.shape
 fg = cls != NONE
 
-HEAD = [(150, 0), (660, 0), (650, 300), (628, 370), (600, 415), (560, 446), (500, 458), (440, 456), (405, 440),
-        (380, 425), (352, 445), (320, 448), (298, 425), (262, 405), (225, 375), (200, 365), (150, 300)]
+HEAD = [(150, 0), (660, 0), (650, 300), (628, 370), (600, 415), (560, 446), (500, 462), (440, 462), (405, 446),
+        (360, 452), (320, 452), (285, 434), (240, 420), (190, 380), (150, 300)]
 ARM = [(612, 280), (880, 280), (880, 650), (712, 650), (690, 575), (660, 540), (625, 510), (604, 470), (600, 420)]
 FX = [(0, 0), (160, 0), (160, 340), (0, 340)]  # ratlletes de moviment: no formen part d'en Pere
 head_r = poly(HEAD, (H, W))
+# El cap acaba a la línia de la mandíbula: el coll (pell sota la mandíbula), la
+# caputxa i la falca fosca de sota l'orella són del tors.
+_n, _lab, _st, _ = cv2.connectedComponentsWithStats((cls == SKIN).astype(np.uint8))
+neck_skin = (_lab == _lab[495 * S, 445 * S]) & poly([(390, 444), (470, 463), (570, 450), (570, 560), (390, 560)], (H, W))
+_n, _lab, _st, _ = cv2.connectedComponentsWithStats((cls == FILL).astype(np.uint8))
+hood_fill = (_lab == _lab[520 * S, 300 * S]) & poly([(150, 430), (660, 430), (660, 650), (150, 650)], (H, W))
+WEDGE = [(352, 446), (350, 404), (366, 400), (404, 432), (404, 470), (470, 535), (330, 535)]
+head_r &= ~neck_skin & ~hood_fill & ~poly(WEDGE, (H, W))
+# Treu restes petites que quedin soltes del cap.
+_n, _lab, _st, _ = cv2.connectedComponentsWithStats((head_r & (cls != NONE)).astype(np.uint8))
+_big = 1 + np.argmax(_st[1:, 4])
+head_r &= ~((_lab != _big) & (_lab != 0))
 arm_r = poly(ARM, (H, W)) & ~head_r
 fx_r = poly(FX, (H, W))
 
@@ -171,6 +183,29 @@ feats["brow-right"] = m & (cls == INK) & head_r
 feats = {k: cv2.dilate(v.astype(np.uint8), np.ones((11, 11), np.uint8)) > 0 for k, v in feats.items()}
 
 head = only(cls, head_r)
+# Mandíbula: al dibuix oficial queda tapada per la taca fosca; la tanquem amb la mateixa línia.
+jaw = np.zeros((H, W), np.uint8)
+cv2.polylines(jaw, [spline([(348, 432), (372, 446), (410, 456), (452, 458)])], False, 1, 22, cv2.LINE_AA)
+_under = poly([(340, 380), (470, 380), (470, 470), (340, 470)], (H, W)) & (head == NONE)
+head[(jaw > 0) & ((head != NONE) | _under)] = INK
+_fillin = fill_holes((head != NONE)) & (head == NONE)
+head[_fillin] = SKIN
+# Arracada penjant neta: sense la taca fosca de sota el lòbul.
+yy, xx = np.mgrid[0:H, 0:W]
+E = ((xx - 333 * S) ** 2 + (yy - 430 * S) ** 2 < (28 * S) ** 2) & ~(((xx - 333 * S) / (24 * S)) ** 2 + ((yy - 398 * S) / (14 * S)) ** 2 < 1)
+gold = head == GOLD
+ring = cv2.dilate(gold.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
+head[E & ~ring] = NONE  # darrere hi ha la caputxa (al tors)
+head[E & ring & ~gold] = INK
+for _box in [(395, 425, 418, 447), (352, 388, 370, 405)]:
+    _b = poly([(_box[0], _box[1]), (_box[2], _box[1]), (_box[2], _box[3]), (_box[0], _box[3])], (H, W))
+    head[_b & np.isin(head, [INK, FILL, BLUSH, CORAL, RED]) & ~(jaw > 0)] = SKIN
+# Restes de tinta soltes a la galta i la mandíbula.
+_zone = poly([(345, 380), (470, 380), (470, 449), (345, 449)], (H, W))
+_n, _lab, _st, _ = cv2.connectedComponentsWithStats((head == INK).astype(np.uint8))
+for _i in range(1, _n):
+    if _st[_i][4] < 2500 and _zone[_lab == _i].all():
+        head[_lab == _i] = SKIN
 layers = {}
 for k, fm in feats.items():
     layers[k] = only(cls, fm)
@@ -184,18 +219,39 @@ torso = only(cls, ~head_r & ~arm_r & ~fx_r)
 # Sota el cap: coll i caputxa continuen, perquè quan el cap gira no hi hagi forats.
 band = head_r & (head != NONE) & (cv2.dilate((torso != NONE).astype(np.uint8), np.ones((121, 121), np.uint8)) > 0)
 neck = poly([(400, 370), (565, 370), (525, 470), (470, 485), (415, 462)], (H, W))
+band &= ~poly([(480, 300), (700, 300), (700, 458), (480, 466)], (H, W)) | neck
 torso[band] = FILL
 torso[band & neck] = SKIN
 
+# Coll net: al dibuix oficial la zona entre l'orella, el coll i la caputxa és una
+# taca fosca confusa. La refem: caputxa (color pla), coll de pell i les vores.
+zone = poly([(352, 380), (580, 380), (580, 482), (352, 482)], (H, W)) & ((torso != NONE) | band)
+torso[zone] = FILL
+torso[poly([(398, 400), (520, 400), (520, 440), (505, 470), (483, 497), (463, 523), (423, 487), (400, 463)], (H, W))] = SKIN
+lines = np.zeros((H, W), np.uint8)
+for pts in ([(398, 420), (400, 463), (423, 487), (463, 525)], [(463, 525), (483, 497), (505, 470), (514, 446)],
+            [(338, 452), (370, 457), (400, 463)], [(505, 469), (540, 462), (578, 452)]):
+    cv2.polylines(lines, [spline(pts)], False, 1, 22, cv2.LINE_AA)
+torso[(lines > 0) & (torso != NONE)] = INK
+
+# Darrere l'arracada: la caputxa puja fins sota l'orella.
+_behind = (E | poly([(305, 430), (362, 430), (362, 470), (305, 470)], (H, W)))
+torso[_behind & ((torso == NONE) | band)] = FILL
+
 # Espatlla esquerra amb el braç avall (al dibuix oficial el braç saluda).
-edge_pts = [(572, 497), (636, 514), (688, 553), (721, 606), (740, 660)]
+edge_pts = [(560, 489), (600, 500), (636, 514), (688, 553), (721, 606), (740, 660)]
 sh = np.zeros((H, W), np.uint8)
 cv2.fillPoly(sh, [np.concatenate([spline(edge_pts), (np.array([[600, 660], [612, 546]]) * S).astype(np.int32)])], 1)
 torso[(sh > 0) & ((torso == NONE) | arm_r)] = FILL
+# Neteja les restes de la màniga oficial (el braç pujat) a l'espatlla.
+torso[(sh > 0) & poly([(606, 500), (780, 500), (780, 660), (630, 660), (624, 600), (614, 548)], (H, W))] = FILL
 edge = np.zeros((H, W), np.uint8)
 cv2.polylines(edge, [spline(edge_pts)], False, 1, 24, cv2.LINE_AA)
 cv2.polylines(edge, [spline([(614, 546), (628, 598), (634, 660)])], False, 1, 13, cv2.LINE_AA)
 torso[edge > 0] = INK
+
+# Cap forat dins del tors.
+torso[fill_holes(torso != NONE) & (torso == NONE)] = FILL
 
 # Tall net a baix
 CUT = 630 * S
@@ -271,7 +327,7 @@ face = (
         + g("mouth-small", layer_svg(mouth_small), part=False, face="mouth-small", hidden=True), mt)
 )
 
-VB = "140 0 640 650"
+VB = "140 0 640 630"
 svg = (
     f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VB}" id="pere" role="img" aria-labelledby="pere-title">'
     '<title id="pere-title">En Pere, la mascota de Picalletra</title>'

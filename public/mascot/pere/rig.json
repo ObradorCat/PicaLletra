@@ -1,7 +1,7 @@
 {
   "character": "En Pere",
   "source": "design/mascota-pere/retalls/saluda.png (+ riu.png, pensa.png per a la cara)",
-  "viewBox": "140 0 640 650",
+  "viewBox": "140 0 640 630",
   "convention": "Esquerra/dreta des del punt de vista d'en Pere (l'arracada és a la seva orella dreta). Pivots en coordenades del viewBox; rotació en graus, positiu = sentit horari. No reflectir.",
   "hierarchy": {
     "pere-root": [
