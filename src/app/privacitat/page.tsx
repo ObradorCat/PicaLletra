@@ -76,7 +76,10 @@ export default function Privacitat() {
             <td>Els registres del servidor es guarden un temps curt i després s&apos;esborren automàticament.</td>
           </tr>
           <tr>
-            <td>Si et crees un compte: correu electrònic, dades d&apos;accés i minuts que has fet servir</td>
+            <td>
+              Si et crees un compte: correu electrònic, dades d&apos;accés, el pla que tens i els minuts que has fet
+              servir cada mes. Si entres amb Google, rebem de Google el teu correu i el nom del compte.
+            </td>
             <td>Identificar-te, guardar el teu compte i controlar els límits d&apos;ús de la versió gratuïta.</td>
             <td>Prestar-te el servei (art. 6.1.b RGPD).</td>
             <td>Mentre tinguis el compte. Quan l&apos;esborres, eliminem les dades, excepte el que la llei ens obligui a guardar.</td>
@@ -103,8 +106,9 @@ export default function Privacitat() {
         <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener noreferrer">
           política de privacitat
         </a>
-        . Picalletra no veu ni guarda les dades de la teva targeta: només rep la informació necessària per activar el
-        teu Premium (per exemple, el correu, el pla i si la subscripció està activa).
+        . Picalletra no veu ni guarda les dades de la teva targeta: només rep i guarda la informació necessària per activar el
+        teu Premium: l&apos;identificador de client i de subscripció de Paddle, l&apos;estat de la subscripció i quan
+        acaba el període pagat.
       </p>
 
       <h2>3. Amb qui compartim les dades</h2>
@@ -123,8 +127,11 @@ export default function Privacitat() {
           que s&apos;envia a transcriure.
         </li>
         <li>
-          <strong>Supabase</strong>: guarda els comptes d&apos;usuari (correu, accés i minuts). Ubicació dels servidors:{" "}
-          <Dada valor={null} falta="regió de Supabase (p. ex. UE, Frankfurt)" />.
+          <strong>Google</strong> (només si tries entrar amb el teu compte de Google): ens confirma qui ets.
+        </li>
+        <li>
+          <strong>Supabase</strong>: guarda els comptes d&apos;usuari (correu, accés, pla i minuts). Els servidors són a la
+          Unió Europea (Irlanda).
         </li>
       </ul>
       <p>També podríem haver de comunicar dades a les autoritats si una llei ens hi obliga.</p>

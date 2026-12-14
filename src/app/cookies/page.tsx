@@ -50,10 +50,10 @@ export default function Cookies() {
             <td>Fins que l&apos;esborris</td>
           </tr>
           <tr>
-            <td>Sessió del compte</td>
-            <td>Cookie o emmagatzematge local (pròpia)</td>
+            <td>sb-…-auth-token</td>
+            <td>Emmagatzematge local (pròpia)</td>
             <td>Mantenir-te identificat quan entres al teu compte.</td>
-            <td>Fins que tanques la sessió o caduca</td>
+            <td>Fins que tanques la sessió</td>
           </tr>
         </tbody>
       </table>
@@ -70,7 +70,7 @@ export default function Cookies() {
       <h2>3. Com esborrar-les</h2>
       <p>
         Pots esborrar-les en qualsevol moment des de la configuració del teu navegador (normalment a «Privacitat» o
-        «Dades de navegació»). Si ho fas, perdràs els projectes guardats i hauràs de tornar a entrar al teu compte.
+        «Dades de navegació»). Si ho fas, perdràs els projectes guardats i hauràs de tornar a entrar al teu compte. Si entres amb Google, la pàgina d&apos;inici de sessió de Google pot fer servir les seves pròpies cookies, segons la seva política.
       </p>
 
       <h2>4. Si algun dia hi afegim analítica</h2>
