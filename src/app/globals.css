@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --nit: #0e0b1f;
+  --llima: #c6f432;
+  --lila: #7b5cff;
+}
+
+@theme inline {
+  --color-nit: #0e0b1f;
+  --color-nit-2: #17132e;
+  --color-nit-3: #221c40;
+  --color-linia: #342c5c;
+  --color-boira: #b9b3d6;
+  --color-llima: #c6f432;
+  --color-lila: #7b5cff;
+  --color-lila-clar: #a891ff;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-inter), sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--nit);
+  color: #fff;
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--llima);
+  color: var(--nit);
+}
+
+input[type="range"] {
+  accent-color: var(--llima);
+}
+
+:focus-visible {
+  outline: 2px solid var(--llima);
+  outline-offset: 2px;
+}

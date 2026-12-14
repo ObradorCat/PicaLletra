@@ -1,0 +1,137 @@
+import { FONTS } from "./styles";
+import { wordTimings } from "./cues";
+import type { Cue, SubtitleStyle } from "./types";
+
+/**
+ * Dibuixa el subtítol que toca en un `canvas`.
+ * Es fa servir igual per a la vista prèvia i per a l'exportació,
+ * així el que veus és exactament el que s'exporta.
+ */
+export function drawSubtitle(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  cue: Cue | undefined,
+  time: number,
+  style: SubtitleStyle,
+) {
+  if (!cue || !cue.text.trim()) return;
+  const font = FONTS[style.font];
+  const fontSize = (style.size / 100) * height;
+  const fontCss = `${font.weight} ${fontSize}px ${font.family}`;
+  ctx.save();
+  ctx.font = fontCss;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.lineJoin = "round";
+
+  const words = wordTimings(cue).map((w) => ({
+    ...w,
+    text: style.uppercase ? w.text.toLocaleUpperCase("ca") : w.text,
+  }));
+  let active = -1;
+  for (let i = 0; i < words.length; i++) if (time >= words[i].start) active = i;
+
+  // Repartim les paraules en línies que càpiguen.
+  const maxWidth = width * 0.86;
+  const space = ctx.measureText(" ").width;
+  // Amb l'efecte «salt» la paraula es fa més gran: li reservem lloc.
+  const POP = 1.14;
+  const reserve = style.highlight === "pop" ? POP : 1;
+  const measured = words.map((w) => ({ ...w, width: ctx.measureText(w.text).width * reserve }));
+  const lines: (typeof measured)[] = [];
+  let line: typeof measured = [];
+  let lineWidth = 0;
+  for (const w of measured) {
+    const extra = line.length ? space + w.width : w.width;
+    if (line.length && lineWidth + extra > maxWidth) {
+      lines.push(line);
+      line = [];
+      lineWidth = 0;
+    }
+    lineWidth += line.length ? space + w.width : w.width;
+    line.push(w);
+  }
+  if (line.length) lines.push(line);
+
+  const lineHeight = fontSize * 1.22;
+  const blockHeight = lines.length * lineHeight;
+  const margin = height * 0.04;
+  let centerY = (style.position / 100) * height;
+  centerY = Math.min(Math.max(centerY, margin + blockHeight / 2), height - margin - blockHeight / 2);
+  const firstY = centerY - blockHeight / 2 + lineHeight / 2;
+  const pad = fontSize * 0.22;
+
+  let index = 0;
+  lines.forEach((ln, li) => {
+    const total = ln.reduce((n, w, i) => n + w.width + (i ? space : 0), 0);
+    const y = firstY + li * lineHeight;
+    let x = (width - total) / 2;
+
+    if (style.background === "box") {
+      ctx.fillStyle = withAlpha(style.backgroundColor, style.backgroundOpacity);
+      roundRect(ctx, x - pad * 1.4, y - lineHeight / 2, total + pad * 2.8, lineHeight, fontSize * 0.18);
+      ctx.fill();
+    }
+
+    for (const w of ln) {
+      const isActive = index === active && style.highlight !== "none";
+      const scale = isActive && style.highlight === "pop" ? POP : 1;
+      const textWidth = w.width / reserve;
+      ctx.save();
+      ctx.translate(x + w.width / 2, y);
+      ctx.scale(scale, scale);
+
+      if (isActive && style.highlight === "box") {
+        ctx.fillStyle = style.highlightColor;
+        roundRect(ctx, -textWidth / 2 - pad, -lineHeight / 2 + pad * 0.3, textWidth + pad * 2, lineHeight - pad * 0.6, fontSize * 0.16);
+        ctx.fill();
+      }
+
+      const color =
+        isActive && (style.highlight === "color" || style.highlight === "pop") ? style.highlightColor : style.color;
+
+      if (style.shadow) {
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = fontSize * 0.18;
+        ctx.shadowOffsetY = fontSize * 0.06;
+      }
+      if (style.outline > 0) {
+        ctx.strokeStyle = style.outlineColor;
+        ctx.lineWidth = (style.outline / 100) * fontSize * 2;
+        ctx.strokeText(w.text, -textWidth / 2, 0);
+        ctx.shadowColor = "transparent";
+      }
+      ctx.fillStyle = color;
+      ctx.fillText(w.text, -textWidth / 2, 0);
+      ctx.restore();
+
+      x += w.width + space;
+      index++;
+    }
+  });
+  ctx.restore();
+}
+
+/** Espera que les fonts dels subtítols estiguin carregades abans de dibuixar. */
+export async function ensureFont(style: SubtitleStyle) {
+  if (typeof document === "undefined" || !document.fonts) return;
+  const font = FONTS[style.font];
+  try {
+    await document.fonts.load(`${font.weight} 48px ${font.family}`, "Àéíòúç");
+  } catch {
+    /* si falla, el navegador farà servir una font de recanvi */
+  }
+}
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+  else ctx.rect(x, y, w, h);
+}
+
+function withAlpha(hex: string, alpha: number) {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}

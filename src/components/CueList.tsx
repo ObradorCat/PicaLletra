@@ -1,0 +1,183 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { mergeCues, newId, splitCue } from "@/lib/cues";
+import { formatShort, parseShort } from "@/lib/time";
+import type { Cue } from "@/lib/types";
+
+interface Props {
+  cues: Cue[];
+  activeId?: string;
+  duration: number;
+  onChange: (cues: Cue[]) => void;
+  onSeek: (time: number) => void;
+}
+
+export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const [follow, setFollow] = useState(true);
+
+  // Mantenim a la vista el subtítol que s'està reproduint.
+  useEffect(() => {
+    if (!follow || !activeId) return;
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-id="${activeId}"]`);
+    if (!el || el.contains(document.activeElement)) return;
+    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [activeId, follow]);
+
+  const update = (id: string, patch: Partial<Cue>) =>
+    onChange(cues.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+
+  const remove = (id: string) => onChange(cues.filter((c) => c.id !== id));
+
+  const split = (index: number, at: number) => {
+    const parts = splitCue(cues[index], at);
+    if (!parts) return;
+    onChange([...cues.slice(0, index), ...parts, ...cues.slice(index + 1)]);
+  };
+
+  const mergeNext = (index: number) => {
+    if (index >= cues.length - 1) return;
+    onChange([...cues.slice(0, index), mergeCues(cues[index], cues[index + 1]), ...cues.slice(index + 2)]);
+  };
+
+  const addAfter = (index: number) => {
+    const prev = cues[index];
+    const next = cues[index + 1];
+    const start = prev ? prev.end : 0;
+    const end = Math.min(next ? next.start : start + 2, start + 2, duration || start + 2);
+    const cue: Cue = { id: newId(), start, end: Math.max(end, start + 0.5), text: "" };
+    onChange([...cues.slice(0, index + 1), cue, ...cues.slice(index + 1)]);
+    requestAnimationFrame(() =>
+      listRef.current?.querySelector<HTMLTextAreaElement>(`[data-id="${cue.id}"] textarea`)?.focus(),
+    );
+  };
+
+  if (!cues.length) {
+    return (
+      <div className="rounded-2xl border border-dashed border-linia p-8 text-center text-boira">
+        <p>No hi ha cap subtítol.</p>
+        <button
+          type="button"
+          onClick={() => addAfter(-1)}
+          className="mt-4 rounded-full bg-llima px-5 py-2.5 text-sm font-bold text-nit"
+        >
+          Afegeix el primer
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="mb-2 flex items-center justify-between text-xs text-boira">
+        <span>
+          {cues.length} subtítols · <kbd className="rounded bg-nit-3 px-1">Enter</kbd> divideix al cursor
+        </span>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
+          Segueix el vídeo
+        </label>
+      </div>
+      <ol ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+        {cues.map((cue, i) => {
+          const active = cue.id === activeId;
+          return (
+            <li
+              key={cue.id}
+              data-id={cue.id}
+              className={`rounded-xl border p-3 transition-colors ${
+                active ? "border-llima bg-nit-3" : "border-linia bg-nit-2"
+              }`}
+            >
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => onSeek(cue.start)}
+                  className="rounded-md bg-nit-3 px-2 py-1 font-bold text-llima hover:bg-linia"
+                  aria-label={`Reprodueix des del subtítol ${i + 1}`}
+                >
+                  ▶ {i + 1}
+                </button>
+                <TimeInput label="Inici" value={cue.start} onCommit={(v) => update(cue.id, { start: v })} />
+                <span className="text-boira">→</span>
+                <TimeInput label="Final" value={cue.end} onCommit={(v) => update(cue.id, { end: v })} />
+                {cue.end <= cue.start && <span className="text-red-400">El final ha de ser després de l&apos;inici</span>}
+                <div className="ml-auto flex gap-1">
+                  <IconButton label="Uneix amb el següent" onClick={() => mergeNext(i)} disabled={i === cues.length - 1}>
+                    ⤓
+                  </IconButton>
+                  <IconButton label="Afegeix-ne un després" onClick={() => addAfter(i)}>
+                    +
+                  </IconButton>
+                  <IconButton label="Esborra" onClick={() => remove(cue.id)}>
+                    ✕
+                  </IconButton>
+                </div>
+              </div>
+              <textarea
+                value={cue.text}
+                rows={Math.min(3, Math.max(1, Math.ceil(cue.text.length / 38)))}
+                onChange={(e) => update(cue.id, { text: e.target.value.replace(/\n/g, " ") })}
+                onFocus={() => onSeek(cue.start + 0.01)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    split(i, e.currentTarget.selectionStart);
+                  }
+                }}
+                className="w-full resize-none rounded-lg bg-transparent px-1 text-base leading-snug text-white outline-none focus:bg-nit"
+                aria-label={`Text del subtítol ${i + 1}`}
+              />
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+function TimeInput({ label, value, onCommit }: { label: string; value: number; onCommit: (v: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      aria-label={label}
+      value={draft ?? formatShort(value)}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => {
+        if (draft !== null) {
+          const v = parseShort(draft);
+          if (v !== null) onCommit(v);
+        }
+        setDraft(null);
+      }}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      className="w-[4.6rem] rounded-md bg-nit px-1.5 py-1 font-mono text-xs text-white tabular-nums"
+    />
+  );
+}
+
+function IconButton({
+  label,
+  onClick,
+  disabled,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="grid h-7 w-7 place-items-center rounded-md text-boira hover:bg-linia hover:text-white disabled:opacity-30"
+    >
+      {children}
+    </button>
+  );
+}

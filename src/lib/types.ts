@@ -1,0 +1,49 @@
+/** Una paraula amb el seu temps (en segons). */
+export interface Word {
+  text: string;
+  start: number;
+  end: number;
+}
+
+/** Un subtítol: un tros de text que es veu entre `start` i `end` (segons). */
+export interface Cue {
+  id: string;
+  start: number;
+  end: number;
+  text: string;
+  /** Temps de cada paraula, si el model els ha donat. */
+  words?: Word[];
+}
+
+export type FontKey =
+  | "unbounded"
+  | "inter"
+  | "montserrat"
+  | "anton"
+  | "bebas"
+  | "marker";
+
+export type HighlightMode = "none" | "color" | "box" | "pop";
+export type BackgroundMode = "none" | "box";
+
+export interface SubtitleStyle {
+  font: FontKey;
+  /** Mida de la lletra, en % de l'alçada del vídeo. */
+  size: number;
+  uppercase: boolean;
+  color: string;
+  /** Com es marca la paraula que s'està dient. */
+  highlight: HighlightMode;
+  highlightColor: string;
+  outlineColor: string;
+  /** Gruix del contorn, en % de la mida de la lletra. */
+  outline: number;
+  shadow: boolean;
+  background: BackgroundMode;
+  backgroundColor: string;
+  backgroundOpacity: number;
+  /** Posició vertical del centre del text, en % des de dalt. */
+  position: number;
+  /** Paraules màximes per subtítol en tallar automàticament. */
+  maxWords: number;
+}
