@@ -107,7 +107,7 @@ export default function Home() {
             </div>
           </div>
           <div className="flex justify-center">
-            <div className="relative w-[min(100%,320px)] rotate-2">
+            <div className="pl-phone-in relative w-[min(100%,320px)] rotate-2">
               <div className="relative aspect-[9/16] overflow-hidden rounded-[36px] border-[3px] border-tinta bg-[#3A2A22] shadow-[6px_6px_0_#1B1410]">
                 <div className="absolute left-1/2 top-[16%] aspect-square w-[38%] -translate-x-1/2 rounded-full bg-[#8A6A55]" />
                 <div className="absolute left-1/2 top-[38%] h-[70%] w-[76%] -translate-x-1/2 rounded-t-[120px] bg-[#6E5242]" />
@@ -153,7 +153,7 @@ export default function Home() {
         </div>
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-6 p-0">
           {ADVANTAGES.map((a, i) => (
-            <li key={a.title} className={`pl-card p-6 ${i % 3 === 1 ? "bg-mel" : ""}`}>
+            <li key={a.title} className={`pl-card pl-lift p-6 ${i % 3 === 1 ? "bg-mel" : ""}`}>
               <h3 className="m-0 text-[22px] font-bold tracking-tight">{a.title}</h3>
               <p className="mb-0 mt-2 text-lg leading-normal">{a.text}</p>
             </li>
@@ -174,11 +174,11 @@ export default function Home() {
               <details key={f.q} className="group pl-card px-4">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-bold leading-snug [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <span aria-hidden="true" className="font-display text-2xl leading-none transition-transform group-open:rotate-45">
+                  <span aria-hidden="true" className="font-display text-2xl leading-none transition-transform duration-(--pl-settle-dur) ease-(--pl-settle) group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mb-4 mt-0 border-t-2 border-tinta pt-3 text-[15px] leading-normal">{f.a}</p>
+                <p className="pl-rise mb-4 mt-0 border-t-2 border-tinta pt-3 text-[15px] leading-normal">{f.a}</p>
               </details>
             ))}
           </div>

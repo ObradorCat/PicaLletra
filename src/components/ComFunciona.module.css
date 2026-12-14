@@ -56,11 +56,24 @@
   border: 3px solid var(--tinta);
   border-radius: 22px;
   box-shadow: 4px 5px 0 var(--tinta);
+  transition:
+    transform var(--pl-settle-dur) var(--pl-settle),
+    box-shadow var(--pl-settle-dur) var(--pl-settle);
 }
 .icon {
   flex: none;
   width: 64px;
   height: 64px;
+  transition: transform var(--pl-pop-dur) var(--pl-pop);
+}
+@media (hover: hover) {
+  .step:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 7px 8px 0 var(--tinta);
+  }
+  .step:hover .icon {
+    transform: rotate(-8deg) scale(1.08);
+  }
 }
 .stepTitle {
   margin: 0 0 2px;
