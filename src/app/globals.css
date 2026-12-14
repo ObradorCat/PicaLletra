@@ -149,9 +149,103 @@ input[type="range"] {
   animation: pl-kara 4s infinite;
 }
 
+
+@keyframes pl-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.4);
+  }
+  5% {
+    opacity: 1;
+    transform: translateY(0) scale(1.18);
+  }
+  9%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+.pl-pop {
+  display: inline-block;
+  opacity: 0;
+  animation: pl-pop 4.5s infinite both;
+}
+@keyframes pl-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.pl-progress {
+  animation: pl-progress 4.5s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pl-cursor,
-  .pl-kara {
+  .pl-kara,
+  .pl-pop,
+  .pl-progress {
+    animation: none;
+  }
+  .pl-pop {
+    opacity: 1;
+  }
+  .pl-progress {
+    width: 40%;
+  }
+}
+
+/* Fons de les seccions vermelles: A lletres (per defecte), B cinta de text, C tramat */
+.pl-fons {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22160%22%20height%3D%22150%22%20viewBox%3D%220%200%20160%20150%22%3E%3Cg%20fill%3D%22%23E23C14%22%3E%3Cpath%20d%3D%22M14%2020h17v46h13v14H14zM48%2020h17v46h13v14H48z%22%20transform%3D%22translate%288%208%29%20scale%28.42%29%22/%3E%3Crect%20x%3D%2292%22%20y%3D%2270%22%20width%3D%226%22%20height%3D%2230%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M118%2010h7v28h8v8h-15zM137%2010h7v28h8v8h-15z%22%20transform%3D%22rotate%2812%20135%2028%29%22/%3E%3Crect%20x%3D%2240%22%20y%3D%22108%22%20width%3D%226%22%20height%3D%2226%22%20rx%3D%223%22%20transform%3D%22rotate%28-10%2043%20121%29%22/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 150px;
+  animation: pl-fons-drift 60s linear infinite;
+}
+@keyframes pl-fons-drift {
+  to {
+    background-position: 160px 150px;
+  }
+}
+html[data-fons="b"] .pl-fons {
+  background-image: none;
+  animation: none;
+}
+html[data-fons="c"] .pl-fons {
+  background-image: radial-gradient(#e23c14 2px, transparent 2.4px);
+  background-size: 16px 16px;
+  animation: none;
+}
+.pl-cinta {
+  display: none;
+  overflow: hidden;
+  border-bottom: 3px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--mel);
+  white-space: nowrap;
+}
+html[data-fons="b"] .pl-cinta,
+html[data-fons="ab"] .pl-cinta {
+  display: block;
+}
+.pl-cinta-track {
+  display: inline-flex;
+  animation: pl-cinta 40s linear infinite;
+}
+@keyframes pl-cinta {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-fons,
+  .pl-cinta-track {
     animation: none;
   }
 }
