@@ -3,6 +3,7 @@
 import { setMark, wordTimings } from "@/lib/cues";
 import { MARK_SCALE } from "@/lib/render";
 import type { Cue, WordMark } from "@/lib/types";
+import { WordFxPicker } from "./WordFxPicker";
 
 /** Mides que es poden triar per a una paraula destacada. */
 const SIZES: { label: string; scale: number }[] = [
@@ -95,7 +96,7 @@ export function WordMarkBar({ cue, index, uppercase, onChange, onClose }: Props)
       </div>
 
       <div className="ml-auto flex gap-1">
-        {(mark.color || scale !== 1) && (
+        {Object.keys(mark).length > 0 && (
           <button
             type="button"
             onClick={() => onChange(setMark(cue, index, null))}
@@ -114,6 +115,8 @@ export function WordMarkBar({ cue, index, uppercase, onChange, onClose }: Props)
           ✕
         </button>
       </div>
+
+      <WordFxPicker word={word} mark={mark} onChange={update} />
     </div>
   );
 }

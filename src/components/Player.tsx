@@ -5,6 +5,7 @@ import { cueAt } from "@/lib/cues";
 import { drawSubtitle, ensureFont, type SubtitleLayout } from "@/lib/render";
 import type { Cue, SubtitleStyle } from "@/lib/types";
 import { WordMarkBar } from "./WordMarkBar";
+import { AutoEmojiButton } from "./AutoEmojiButton";
 
 /** La paraula triada per destacar-la: subtítol i posició dins del text. */
 export interface WordRef {
@@ -313,6 +314,9 @@ export const Player = forwardRef<PlayerHandle, Props>(function Player(
         onChange={(next) => onCuesChange(cues.map((c) => (c.id === next.id ? next : c)))}
         onClose={() => onSelectWord?.(null)}
       />
+    )}
+    {editable && !selectedWord && onCuesChange && cues.length > 0 && (
+      <AutoEmojiButton cues={cues} onChange={onCuesChange} />
     )}
     </div>
   );

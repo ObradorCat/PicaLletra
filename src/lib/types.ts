@@ -22,7 +22,14 @@ export interface WordMark {
   /** Multiplica la mida de la lletra (1 = igual). */
   scale?: number;
   color?: string;
+  /** Animació de la paraula quan es diu. */
+  fx?: WordFx;
+  /** Emoji que salta de la paraula quan es diu. */
+  emoji?: string;
 }
+
+/** Animacions per paraula: bota, tremola, zoom, brilla, lletra a lletra. */
+export type WordFx = "bounce" | "shake" | "zoom" | "glow" | "type";
 
 export type FontKey =
   | "shrikhand"
