@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 import { springs } from "./motion/springs";
+import { PereScene, type PerePose } from "./PereScene";
 
 const outline = { WebkitTextStroke: "6px #000", paintOrder: "stroke fill" } as const;
 
@@ -11,25 +12,29 @@ const STYLES = [
     id: "mel",
     name: "Mel",
     text: "Groc, potent i amb molta mel. Perquè les paraules entrin pels ulls.",
-    scene: ["#3A2A22", "#8A6A55", "#6E5242"],
+    pose: "riu" as PerePose,
+    ring: "#FFC531",
   },
   {
     id: "auca",
     name: "Auca",
     text: "Vinyetes, rodolins i cultura popular. Un estil molt nostre.",
-    scene: ["#24343A", "#5D7C86", "#43606A"],
+    pose: "selfie" as PerePose,
+    ring: "#FFF3E2",
   },
   {
     id: "retol",
     name: "Rètol",
     text: "Que es llegeixi fins i tot des de l'altra punta de la pantalla.",
-    scene: ["#41321F", "#9B7F52", "#7A6240"],
+    pose: "assenyala" as PerePose,
+    ring: "#FF4A1C",
   },
   {
     id: "net",
     name: "Net",
     text: "Minimalista, elegant i sense distraccions.",
-    scene: ["#2C2C2C", "#777777", "#555555"],
+    pose: "pensa" as PerePose,
+    ring: "#E9DCCB",
   },
 ] as const;
 
@@ -39,7 +44,7 @@ function Caption({ id }: { id: StyleId }) {
   switch (id) {
     case "mel":
       return (
-        <p className="font-display absolute inset-x-3 bottom-[18%] m-0 text-center text-[clamp(26px,3vw,34px)] leading-tight text-white" style={outline}>
+        <p className="font-display absolute inset-x-3 top-[17%] m-0 text-center text-[clamp(26px,3vw,34px)] leading-tight text-white" style={outline}>
           <span className="pl-kara">això</span> <span className="pl-kara [animation-delay:1s]">sí</span>{" "}
           <span className="pl-kara [animation-delay:2s]">que</span> <span className="pl-kara [animation-delay:3s]">pica</span>
         </p>
@@ -54,7 +59,7 @@ function Caption({ id }: { id: StyleId }) {
       );
     case "retol":
       return (
-        <p className="absolute inset-x-3 bottom-[18%] m-0 text-center">
+        <p className="absolute inset-x-3 top-[18%] m-0 text-center">
           <span className="font-display inline-block -rotate-3 rounded-xl border-4 border-tinta bg-bitxo px-4 py-1 text-[clamp(24px,2.6vw,30px)] leading-tight text-tinta">
             escolta això!
           </span>
@@ -62,8 +67,10 @@ function Caption({ id }: { id: StyleId }) {
       );
     default:
       return (
-        <p className="absolute inset-x-4 bottom-[14%] m-0 text-center text-lg font-semibold leading-snug text-white [text-shadow:0_2px_0_#000,0_0_8px_#000]">
-          Avui us explico com faig el pa de pagès a casa.
+        <p className="absolute inset-x-4 bottom-[6%] m-0 text-center">
+          <span className="box-decoration-clone rounded-md bg-tinta/85 px-2 py-0.5 text-lg font-semibold leading-[1.6] text-white">
+            Avui us explico com faig el pa de pagès a casa.
+          </span>
         </p>
       );
   }
@@ -72,7 +79,6 @@ function Caption({ id }: { id: StyleId }) {
 const fade = "transition-[opacity,scale,translate] duration-(--pl-soft-dur) ease-(--pl-soft)";
 // Opacitat amb la molla suau (sense rebot) i mida amb la molla «pop» (amb rebot).
 const popIn = "[transition:opacity_var(--pl-soft-dur)_var(--pl-soft),scale_var(--pl-pop-dur)_var(--pl-pop)]";
-const colorFade = "transition-[background-color] duration-(--pl-soft-dur) ease-(--pl-soft)";
 
 /**
  * Mostra en directe de cada estil de subtítol: tries un estil i canvia el vídeo.
@@ -82,7 +88,6 @@ const colorFade = "transition-[background-color] duration-(--pl-soft-dur) ease-(
 export function StylePicker() {
   const [current, setCurrent] = useState<StyleId>("mel");
   const style = STYLES.find((s) => s.id === current)!;
-  const [bg, head, body] = style.scene;
   return (
     <div className="grid items-center gap-10 md:grid-cols-[1fr_minmax(0,340px)]">
       <div className="pl-card flex flex-col gap-5 p-6 sm:p-8">
@@ -128,18 +133,7 @@ export function StylePicker() {
         </div>
       </div>
       <div className="mx-auto w-[min(100%,340px)] rotate-2">
-        <div
-          className={`relative aspect-[9/16] overflow-hidden rounded-[32px] border-[3px] border-tinta shadow-[6px_6px_0_#1B1410] ${colorFade}`}
-          style={{ background: bg }}
-        >
-          <div
-            className={`absolute left-1/2 top-[16%] aspect-square w-[40%] -translate-x-1/2 rounded-full ${colorFade}`}
-            style={{ background: head }}
-          />
-          <div
-            className={`absolute left-1/2 top-[40%] h-[70%] w-[80%] -translate-x-1/2 rounded-t-[120px] ${colorFade}`}
-            style={{ background: body }}
-          />
+        <PereScene pose={style.pose} poses={STYLES.map((s) => s.pose)} ring={style.ring} className="rounded-[32px]">
           {STYLES.map((s) => {
             const on = s.id === current;
             return (
@@ -154,7 +148,7 @@ export function StylePicker() {
               </div>
             );
           })}
-        </div>
+        </PereScene>
       </div>
     </div>
   );
