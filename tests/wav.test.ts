@@ -35,3 +35,12 @@ describe("wavDurationSeconds", () => {
     expect(wavDurationSeconds(wav(100, 1))).toBeNull();
   });
 });
+
+import { supabaseBaseUrl } from "../src/lib/supabaseUrl";
+describe("supabaseBaseUrl", () => {
+  it("treu /rest/v1/ i barres del final", () => {
+    expect(supabaseBaseUrl("https://abc.supabase.co/rest/v1/")).toBe("https://abc.supabase.co");
+    expect(supabaseBaseUrl(" https://abc.supabase.co/ ")).toBe("https://abc.supabase.co");
+    expect(supabaseBaseUrl("")).toBeUndefined();
+  });
+});

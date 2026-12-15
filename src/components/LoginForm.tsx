@@ -56,7 +56,7 @@ export function LoginForm({ next, compact = false }: { next?: string; compact?: 
       <div role="status" className="rounded-2xl border-2 border-tinta bg-white p-5">
         <p className="font-display text-lg font-semibold">Mira el correu ✉️</p>
         <p className="mt-1 text-sm text-tinta/80">
-          T&apos;hem enviat un enllaç a <strong>{email}</strong>. ObreObre&apos;l en aquest mateix dispositiu i ja hiapos;l des d&apos;aquest dispositiu i ja hi
+          T&apos;hem enviat un enllaç a <strong>{email}</strong>. Obre&apos;l des d&apos;aquest dispositiu i ja hi
           seràs. Si no el veus, mira a la carpeta de correu brossa.
         </p>
         <button type="button" onClick={() => setState("idle")} className="mt-3 text-sm font-semibold underline">

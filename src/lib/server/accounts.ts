@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { supabaseBaseUrl } from "@/lib/supabaseUrl";
 import { FREE_MINUTES_DEFAULT, PREMIUM_MINUTES_DEFAULT, type Plan, type Usage } from "@/lib/plans";
 
 /**
@@ -21,7 +22,7 @@ export function accountsEnabled(): boolean {
 function adminClient(): SupabaseClient {
   if (admin === undefined) {
     admin = accountsEnabled()
-      ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+      ? createClient(supabaseBaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)!, process.env.SUPABASE_SECRET_KEY!, {
           auth: { persistSession: false, autoRefreshToken: false },
         })
       : null;
