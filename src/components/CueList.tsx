@@ -70,7 +70,7 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mb-2 flex items-center justify-between text-xs text-tinta/70">
+      <div className="pl-num mb-2 flex items-center justify-between text-xs text-tinta/70">
         <span>
           {cues.length} subtítols · <kbd className="rounded bg-crema-2 px-1">Enter</kbd> divideix al cursor
         </span>
@@ -86,7 +86,7 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
             <li
               key={cue.id}
               data-id={cue.id}
-              className={`rounded-2xl border-2 border-tinta p-3 transition-colors ${
+              className={`rounded-2xl border-2 border-tinta p-3 transition-[background-color,box-shadow] duration-(--pl-soft-dur) ease-(--pl-soft) ${
                 active ? "bg-mel shadow-[3px_3px_0_#1B1410]" : "bg-white"
               }`}
             >

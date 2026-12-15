@@ -393,14 +393,14 @@ export function Editor() {
           {phase === "working" && (
             <div className="rounded-2xl border-2 border-tinta bg-white p-6" role="status" aria-live="polite">
               <h2 className="font-display text-lg font-semibold">Escoltant el vídeo…</h2>
-              <p className="mt-2 text-sm text-tinta/70">
+              <p className="pl-num mt-2 text-sm text-tinta/70">
                 {progress?.stage === "transcribing"
                   ? `Transcrivint: ${progress.done} de ${progress.total} trossos`
                   : "Traient l'àudio del vídeo"}
               </p>
               <div className="mt-4 h-4 overflow-hidden rounded-full border-2 border-tinta bg-crema-2">
                 <div
-                  className="h-full rounded-full bg-mel transition-all"
+                  className="h-full rounded-full bg-mel transition-[width] duration-(--pl-soft-dur) ease-(--pl-soft)"
                   style={{
                     width:
                       progress?.stage === "transcribing"
@@ -457,9 +457,9 @@ export function Editor() {
               Es fa al teu dispositiu i tarda el mateix que dura el vídeo. No canviïs de pestanya mentrestant.
             </p>
             <div className="mt-6 h-5 overflow-hidden rounded-full border-2 border-tinta bg-crema-2">
-              <div className="h-full bg-mel transition-all" style={{ width: `${Math.round(exporting.fraction * 100)}%` }} />
+              <div className="h-full bg-mel transition-[width] duration-(--pl-soft-dur) ease-(--pl-soft)" style={{ width: `${Math.round(exporting.fraction * 100)}%` }} />
             </div>
-            <p className="mt-2 font-mono text-sm">{Math.round(exporting.fraction * 100)}%</p>
+            <p className="pl-num mt-2 font-mono text-sm">{Math.round(exporting.fraction * 100)}%</p>
             <button
               type="button"
               onClick={() => exporting.handle.cancel()}

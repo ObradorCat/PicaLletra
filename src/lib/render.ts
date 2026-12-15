@@ -1,5 +1,6 @@
 import { FONTS } from "./styles";
 import { wordTimings } from "./cues";
+import { fade, springFromRest } from "./motion";
 import type { Cue, SubtitleStyle } from "./types";
 
 /**
@@ -75,21 +76,21 @@ export function drawSubtitle(
     }
 
     for (const w of ln) {
-      const isActive = index === active && style.highlight !== "none";
-      const scale = isActive && style.highlight === "pop" ? POP : 1;
+      const glow = highlightAmount(index, active, words, time, style.highlight);
+      const scale = style.highlight === "pop" ? popScale(index, active, words, time, POP) : 1;
       const textWidth = w.width / reserve;
       ctx.save();
       ctx.translate(x + w.width / 2, y);
       ctx.scale(scale, scale);
 
-      if (isActive && style.highlight === "box") {
+      if (glow > 0 && style.highlight === "box") {
+        ctx.save();
+        ctx.globalAlpha *= glow;
         ctx.fillStyle = style.highlightColor;
         roundRect(ctx, -textWidth / 2 - pad, -lineHeight / 2 + pad * 0.3, textWidth + pad * 2, lineHeight - pad * 0.6, fontSize * 0.16);
         ctx.fill();
+        ctx.restore();
       }
-
-      const color =
-        isActive && (style.highlight === "color" || style.highlight === "pop") ? style.highlightColor : style.color;
 
       if (style.shadow) {
         ctx.shadowColor = "rgba(0,0,0,0.55)";
@@ -102,8 +103,15 @@ export function drawSubtitle(
         ctx.strokeText(w.text, -textWidth / 2, 0);
         ctx.shadowColor = "transparent";
       }
-      ctx.fillStyle = color;
+      ctx.fillStyle = style.color;
       ctx.fillText(w.text, -textWidth / 2, 0);
+      // El color de la paraula activa entra i surt amb un fos curt, en lloc de canviar de cop.
+      if (glow > 0 && (style.highlight === "color" || style.highlight === "pop")) {
+        ctx.shadowColor = "transparent";
+        ctx.globalAlpha *= glow;
+        ctx.fillStyle = style.highlightColor;
+        ctx.fillText(w.text, -textWidth / 2, 0);
+      }
       ctx.restore();
 
       x += w.width + space;
@@ -111,6 +119,26 @@ export function drawSubtitle(
     }
   });
   ctx.restore();
+}
+
+/** Temps del fos d'entrada i sortida del color de la paraula activa, en segons. */
+const HIGHLIGHT_FADE = 0.08;
+
+type Timed = { start: number };
+
+/** Quant està destacada la paraula `i` (0 a 1): entra quan comença i surt quan comença la següent. */
+function highlightAmount(i: number, active: number, words: Timed[], time: number, mode: SubtitleStyle["highlight"]) {
+  if (mode === "none") return 0;
+  if (i === active) return fade(time - words[i].start, HIGHLIGHT_FADE);
+  if (i === active - 1) return 1 - fade(time - words[active].start, HIGHLIGHT_FADE);
+  return 0;
+}
+
+/** Mida de la paraula amb l'efecte «salt»: creix amb una molla i, quan passa la torn, torna a lloc amb una altra. */
+function popScale(i: number, active: number, words: Timed[], time: number, pop: number) {
+  if (i === active) return 1 + (pop - 1) * springFromRest(time - words[i].start);
+  if (i === active - 1) return pop - (pop - 1) * springFromRest(time - words[active].start, 520, 40);
+  return 1;
 }
 
 /** Espera que les fonts dels subtítols estiguin carregades abans de dibuixar. */

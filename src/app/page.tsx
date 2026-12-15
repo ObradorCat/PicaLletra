@@ -3,6 +3,8 @@ import { NavAccount } from "@/components/NavAccount";
 import { ComFunciona } from "@/components/ComFunciona";
 import { Logo, Wordmark } from "@/components/Logo";
 import { StylePicker } from "@/components/StylePicker";
+import { HeroPhone } from "@/components/motion/HeroPhone";
+import { Reveal } from "@/components/motion/Reveal";
 
 const ADVANTAGES = [
   {
@@ -97,22 +99,19 @@ export default function Home() {
 
         <header className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-24 pt-8 md:grid-cols-[1.2fr_1fr]">
           <div className="flex min-w-0 flex-col gap-7">
-            <h1 className="font-display m-0 text-[clamp(46px,6.2vw,86px)] leading-none">
-              Els teus vídeos, amb subtítols que parlen com tu.
+            <h1 className="font-display m-0 text-[clamp(42px,5.2vw,72px)] leading-none">
+              El català necessita més vídeos. No més hores editant.
             </h1>
-            <p className="m-0 max-w-[34em] text-[clamp(18px,1.6vw,21px)] font-medium leading-normal">
-              Puja el vídeo, deixa que Picalletra faci la feina bruta i dona-li el teu estil. Subtítols animats, que
-              pots retocar, i sense marques d&apos;aigua.
-            </p>
+            <p className="m-0 text-[clamp(24px,2.4vw,32px)] font-bold leading-tight">Tu crea. Picalletra subtitula.</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link href="/editor" className={btnMain}>
-                Comença gratis
+                Va, comencem!
               </Link>
-              <span className="text-[17px] font-semibold">Sense registre. Sense marca d&apos;aigua. Sense històries.</span>
+              <span className="text-[17px] font-semibold">Gratis i sense marca d&apos;aigua.</span>
             </div>
           </div>
           <div className="flex justify-center">
-            <div className="relative w-[min(100%,320px)] rotate-2">
+            <HeroPhone className="relative w-[min(100%,320px)]">
               <div className="relative aspect-[9/16] overflow-hidden rounded-[36px] border-[3px] border-tinta bg-[#3A2A22] shadow-[6px_6px_0_#1B1410]">
                 <div className="absolute left-1/2 top-[16%] aspect-square w-[38%] -translate-x-1/2 rounded-full bg-[#8A6A55]" />
                 <div className="absolute left-1/2 top-[38%] h-[70%] w-[76%] -translate-x-1/2 rounded-t-[120px] bg-[#6E5242]" />
@@ -128,7 +127,7 @@ export default function Home() {
               <span className="absolute -bottom-4 -right-3 -rotate-3 rounded-full border-[3px] border-tinta bg-mel px-4 py-2 font-bold shadow-[3px_3px_0_#1B1410]">
                 Sense marca d&apos;aigua
               </span>
-            </div>
+            </HeroPhone>
           </div>
         </header>
       </div>
@@ -138,7 +137,9 @@ export default function Home() {
       <section id="estils" className="border-y-[3px] border-tinta bg-bitxo">
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-24">
           <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Que els subtítols també tinguin flow</h2>
-          <StylePicker />
+          <Reveal>
+            <StylePicker />
+          </Reveal>
           <p className="m-0 max-w-[34em] text-lg font-medium leading-normal">
             I això només és el començament: a l&apos;editor pots canviar la lletra, el color i la mida de cada estil, i
             n&apos;anirem afegint de nous.
@@ -158,33 +159,37 @@ export default function Home() {
         </div>
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-6 p-0">
           {ADVANTAGES.map((a, i) => (
-            <li key={a.title} className={`pl-card p-6 ${i % 3 === 1 ? "bg-mel" : ""}`}>
-              <h3 className="m-0 text-[22px] font-bold tracking-tight">{a.title}</h3>
-              <p className="mb-0 mt-2 text-lg leading-normal">{a.text}</p>
-            </li>
+            <Reveal as="li" key={a.title} delay={(i % 3) * 0.06}>
+              <div className={`pl-card pl-lift h-full p-6 ${i % 3 === 1 ? "bg-mel" : ""}`}>
+                <h3 className="m-0 text-[22px] font-bold tracking-tight">{a.title}</h3>
+                <p className="mb-0 mt-2 text-lg leading-normal">{a.text}</p>
+              </div>
+            </Reveal>
           ))}
         </ul>
       </section>
 
       <section id="preguntes" className="border-y-[3px] border-tinta bg-bitxo">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-[1fr_1.6fr]">
-          <div>
-            <h2 className="font-display m-0 text-[clamp(38px,4.4vw,58px)] leading-tight">Preguntes freqüents</h2>
-            <p className="mb-0 mt-4 max-w-[22em] text-lg leading-normal">
+        <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+            <h2 className="font-display m-0 text-[clamp(36px,4vw,52px)] leading-tight">Preguntes freqüents</h2>
+            <p className="m-0 max-w-[26em] text-lg leading-normal">
               El que ens pregunten els creadors abans de pujar el primer vídeo.
             </p>
           </div>
-          <div className="flex flex-col gap-4">
-            {FAQ.map((f) => (
-              <details key={f.q} className="group pl-card px-5">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FAQ.map((f, i) => (
+              <Reveal key={f.q} delay={(i % 3) * 0.05}>
+              <details className="group pl-card px-4">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-bold leading-snug [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <span aria-hidden="true" className="font-display text-3xl leading-none transition-transform group-open:rotate-45">
+                  <span aria-hidden="true" className="font-display text-2xl leading-none transition-transform duration-(--pl-settle-dur) ease-(--pl-settle) group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mb-5 mt-0 max-w-[36em] border-t-2 border-tinta pt-4 text-[17px] leading-normal">{f.a}</p>
+                <p className="pl-rise mb-4 mt-0 border-t-2 border-tinta pt-3 text-[15px] leading-normal">{f.a}</p>
               </details>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -193,13 +198,16 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5 py-24">
         <div className="flex flex-col items-start gap-6 rounded-[32px] border-[3px] border-tinta bg-tinta p-8 text-paper shadow-[6px_6px_0_#FF4A1C] sm:p-14">
           <h2 className="font-display m-0 max-w-[14em] text-[clamp(38px,5vw,68px)] leading-none">
-            El català necessita més vídeos. No més hores editant.
+            Els teus vídeos, amb subtítols que parlen com tu.
           </h2>
-          <p className="m-0 text-2xl font-bold text-mel">Tu crea. Picalletra subtitula.</p>
+          <p className="m-0 max-w-[34em] text-xl font-medium leading-normal">
+            Puja el vídeo, deixa que Picalletra faci la feina bruta i dona-li el teu estil. Subtítols animats, que
+            pots retocar, i sense marques d&apos;aigua.
+          </p>
           <Link href="/editor" className={btnMain}>
-            Va, comencem!
+            Comença gratis
           </Link>
-          <span className="text-[17px] font-semibold">Gratis i sense marca d&apos;aigua.</span>
+          <span className="text-[17px] font-semibold text-mel">Sense registre. Sense marca d&apos;aigua. Sense històries.</span>
         </div>
       </section>
 
