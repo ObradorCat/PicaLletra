@@ -1,6 +1,8 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useState } from "react";
+import { springs } from "./motion/springs";
 
 const outline = { WebkitTextStroke: "6px #000", paintOrder: "stroke fill" } as const;
 
@@ -67,7 +69,16 @@ function Caption({ id }: { id: StyleId }) {
   }
 }
 
-/** Mostra en directe de cada estil de subtítol: tries un estil i canvia el vídeo. */
+const fade = "transition-[opacity,scale,translate] duration-(--pl-soft-dur) ease-(--pl-soft)";
+// Opacitat amb la molla suau (sense rebot) i mida amb la molla «pop» (amb rebot).
+const popIn = "[transition:opacity_var(--pl-soft-dur)_var(--pl-soft),scale_var(--pl-pop-dur)_var(--pl-pop)]";
+const colorFade = "transition-[background-color] duration-(--pl-soft-dur) ease-(--pl-soft)";
+
+/**
+ * Mostra en directe de cada estil de subtítol: tries un estil i canvia el vídeo.
+ * Els quatre estils hi són sempre, un damunt de l'altre, i passem d'un a l'altre fent un fos
+ * (així el text no salta de cop ni la targeta canvia d'alçada).
+ */
 export function StylePicker() {
   const [current, setCurrent] = useState<StyleId>("mel");
   const style = STYLES.find((s) => s.id === current)!;
@@ -83,24 +94,66 @@ export function StylePicker() {
               type="button"
               aria-pressed={s.id === current}
               onClick={() => setCurrent(s.id)}
-              className="pl-chip min-w-24 text-lg"
+              className="pl-chip pl-chip-pill relative min-w-24 text-lg"
             >
-              {s.name}
+              {/* La pastilla groga llisca d'un estil a l'altre amb una molla. */}
+              {s.id === current && (
+                <motion.span
+                  layoutId="style-pill"
+                  aria-hidden="true"
+                  className="absolute -inset-[2px] rounded-full border-2 border-tinta bg-mel shadow-[3px_3px_0_#1B1410]"
+                  transition={springs.settle}
+                />
+              )}
+              <span className="relative">{s.name}</span>
             </button>
           ))}
         </div>
-        <p className="m-0 border-t-2 border-tinta pt-4 text-lg leading-normal" aria-live="polite">
-          {style.text}
-        </p>
+        <div className="grid border-t-2 border-tinta pt-4">
+          {STYLES.map((s) => {
+            const on = s.id === current;
+            return (
+              <p
+                key={s.id}
+                aria-hidden="true"
+                className={`col-start-1 row-start-1 m-0 text-lg leading-normal ${fade} ${on ? "opacity-100" : "translate-y-1 opacity-0"}`}
+              >
+                {s.text}
+              </p>
+            );
+          })}
+          <p className="sr-only" aria-live="polite">
+            {style.text}
+          </p>
+        </div>
       </div>
       <div className="mx-auto w-[min(100%,340px)] rotate-2">
         <div
-          className="relative aspect-[9/16] overflow-hidden rounded-[32px] border-[3px] border-tinta shadow-[6px_6px_0_#1B1410]"
+          className={`relative aspect-[9/16] overflow-hidden rounded-[32px] border-[3px] border-tinta shadow-[6px_6px_0_#1B1410] ${colorFade}`}
           style={{ background: bg }}
         >
-          <div className="absolute left-1/2 top-[16%] aspect-square w-[40%] -translate-x-1/2 rounded-full" style={{ background: head }} />
-          <div className="absolute left-1/2 top-[40%] h-[70%] w-[80%] -translate-x-1/2 rounded-t-[120px]" style={{ background: body }} />
-          <Caption id={current} />
+          <div
+            className={`absolute left-1/2 top-[16%] aspect-square w-[40%] -translate-x-1/2 rounded-full ${colorFade}`}
+            style={{ background: head }}
+          />
+          <div
+            className={`absolute left-1/2 top-[40%] h-[70%] w-[80%] -translate-x-1/2 rounded-t-[120px] ${colorFade}`}
+            style={{ background: body }}
+          />
+          {STYLES.map((s) => {
+            const on = s.id === current;
+            return (
+              <div
+                key={s.id}
+                aria-hidden={!on}
+                className={`absolute inset-0 origin-[50%_80%] ${
+                  on ? `scale-100 opacity-100 ${popIn}` : `scale-90 opacity-0 ${fade}`
+                }`}
+              >
+                <Caption id={s.id} />
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
