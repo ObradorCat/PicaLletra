@@ -162,6 +162,18 @@ body {
     }
   }
 
+  /* Botons d'eina: s'enfonsen en prémer i tornen amb una molla. */
+  .pl-press {
+    transition:
+      transform var(--pl-settle-dur) var(--pl-settle),
+      background-color 200ms ease-out;
+  }
+  .pl-press:active:not(:disabled) {
+    transform: scale(0.92);
+    transition-duration: 80ms;
+    transition-timing-function: ease-out;
+  }
+
   /* Números que canvien sense que res salti de lloc. */
   .pl-num {
     font-variant-numeric: tabular-nums;
@@ -287,4 +299,210 @@ input[type="range"] {
   .pl-kara {
     animation: none !important;
   }
+}
+
+/*
+ * L'editor: més tranquil que la portada. Mateixos colors, però línies fines, ombres suaus
+ * i el vídeo sobre un escenari fosc perquè sigui el protagonista.
+ */
+@layer components {
+  .ed-panel {
+    background: #fffaf3;
+    border: 1px solid color-mix(in srgb, var(--tinta) 10%, transparent);
+    border-radius: 22px;
+    box-shadow:
+      0 1px 2px rgb(27 20 16 / 0.05),
+      0 16px 40px -24px rgb(27 20 16 / 0.28);
+  }
+  .ed-stage {
+    background: var(--tinta);
+    border-radius: 22px;
+    color: var(--paper);
+    box-shadow: 0 16px 40px -24px rgb(27 20 16 / 0.5);
+  }
+  .ed-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent);
+    background: #fff;
+    color: var(--tinta);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      transform var(--pl-settle-dur) var(--pl-settle),
+      background-color 160ms ease-out,
+      box-shadow 160ms ease-out;
+  }
+  .ed-btn:hover:not(:disabled) {
+    background: #f6ecdd;
+  }
+  .ed-btn:active:not(:disabled) {
+    transform: scale(0.96);
+    transition-duration: 80ms;
+    transition-timing-function: ease-out;
+  }
+  .ed-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .ed-btn-primary {
+    background: var(--mel);
+    border-color: transparent;
+    box-shadow:
+      inset 0 -1px 0 rgb(27 20 16 / 0.14),
+      0 1px 2px rgb(27 20 16 / 0.16);
+  }
+  .ed-btn-primary:hover:not(:disabled) {
+    background: #ffcf54;
+  }
+  .ed-btn-lg {
+    min-height: 50px;
+    font-size: 1rem;
+    border-radius: 16px;
+  }
+
+  /* Files tocables (llistes, opcions), com les de Configuració. */
+  .ed-row {
+    transition: background-color 160ms ease-out;
+  }
+  .ed-row:hover {
+    background-color: color-mix(in srgb, var(--tinta) 4%, transparent);
+  }
+  .ed-row:active {
+    background-color: color-mix(in srgb, var(--tinta) 8%, transparent);
+  }
+
+  .ed-field {
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent);
+    background: #fff;
+    padding: 0.6rem 0.8rem;
+    outline: none;
+    transition:
+      border-color 160ms ease-out,
+      box-shadow 160ms ease-out;
+  }
+  .ed-field::placeholder {
+    color: color-mix(in srgb, var(--tinta) 40%, transparent);
+  }
+  .ed-field:focus {
+    border-color: var(--tinta);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--mel) 55%, transparent);
+  }
+
+  /* Control segmentat: una pastilla blanca sobre un fons gris càlid. */
+  .ed-seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--tinta) 7%, transparent);
+  }
+  .ed-seg > button {
+    min-height: 32px;
+    border-radius: 9px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--tinta) 65%, transparent);
+    transition:
+      background-color 200ms ease-out,
+      color 200ms ease-out,
+      box-shadow 200ms ease-out;
+  }
+  .ed-seg > button:hover {
+    color: var(--tinta);
+  }
+  .ed-seg > button[aria-pressed="true"] {
+    background: #fff;
+    color: var(--tinta);
+    box-shadow:
+      0 1px 2px rgb(27 20 16 / 0.1),
+      0 2px 8px -2px rgb(27 20 16 / 0.12);
+  }
+
+  /* Interruptor com els de l'iPhone. */
+  .ed-switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tinta) 18%, transparent);
+    cursor: pointer;
+    transition: background-color 220ms ease-out;
+  }
+  .ed-switch::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgb(27 20 16 / 0.25);
+    transition: transform var(--pl-settle-dur) var(--pl-settle);
+  }
+  .ed-switch:checked {
+    background: var(--bitxo);
+  }
+  .ed-switch:checked::before {
+    transform: translateX(18px);
+  }
+
+  /* Lliscador fi, amb una bola blanca. */
+  .ed-range {
+    appearance: none;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+    --fill: 50%;
+  }
+  .ed-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--tinta) var(--fill), color-mix(in srgb, var(--tinta) 14%, transparent) var(--fill));
+  }
+  .ed-range::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--tinta) var(--fill), color-mix(in srgb, var(--tinta) 14%, transparent) var(--fill));
+  }
+  .ed-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border-radius: 999px;
+    background: #fff;
+    border: 0.5px solid rgb(27 20 16 / 0.08);
+    box-shadow:
+      0 2px 6px rgb(27 20 16 / 0.22),
+      0 0 0 0.5px rgb(27 20 16 / 0.06);
+    transition: transform 160ms ease-out;
+  }
+  .ed-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #fff;
+    border: none;
+    box-shadow: 0 2px 6px rgb(27 20 16 / 0.22);
+  }
+  .ed-range:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+}
+
+.pl-fade-in {
+  animation: pl-fade 200ms ease-out both;
 }
