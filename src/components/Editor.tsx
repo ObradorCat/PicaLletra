@@ -251,30 +251,59 @@ export function Editor() {
         )
       }
     >
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 pb-6 pt-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:px-6">
-        <div className="min-w-0">
-          {videoUrl && (
-            <Player
-              ref={player}
-              src={videoUrl}
-              cues={cues}
-              style={style}
-              onTime={setTime}
-              onDuration={setDuration}
-              onStyleChange={phase === "edit" ? setStyle : undefined}
-              onCuesChange={setCues}
-              selectedWord={selectedWord}
-              onSelectWord={setSelectedWord}
-            />
-          )}
-          <p className="mt-2 truncate text-center text-sm font-semibold">{file?.name}</p>
-        </div>
+      <div
+        className={`mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 pb-8 pt-6 lg:gap-8 lg:px-6 ${
+          phase === "edit" ? "lg:grid-cols-[minmax(0,1fr)_440px]" : "items-start lg:grid-cols-[minmax(0,1fr)_420px]"
+        }`}
+      >
+        {/* L'escenari: el vídeo sobre un fons crema, amb el nom del fitxer a sota */}
+        <section className="pl-card pl-stage flex min-w-0 flex-col overflow-hidden p-0" aria-label="Vídeo">
+          <div className="flex flex-1 items-center justify-center p-4 sm:p-6">
+            {videoUrl && (
+              <Player
+                ref={player}
+                src={videoUrl}
+                cues={cues}
+                style={style}
+                onTime={setTime}
+                onDuration={setDuration}
+                onStyleChange={phase === "edit" ? setStyle : undefined}
+                onCuesChange={setCues}
+                selectedWord={selectedWord}
+                onSelectWord={setSelectedWord}
+              />
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t-[3px] border-tinta bg-paper px-4 py-3 text-sm">
+            <FileIcon />
+            <span className="min-w-0 flex-1 truncate font-bold" title={file?.name}>
+              {file?.name}
+            </span>
+            {duration > 0 && <span className="pl-num font-semibold text-tinta/70">{clock(duration)}</span>}
+            {phase !== "working" && (
+              <button type="button" onClick={() => setPhase("pick")} className="pl-chip min-h-8 px-3 text-xs">
+                Canvia de vídeo
+              </button>
+            )}
+          </div>
+        </section>
 
-        <aside className="pl-card flex min-h-0 flex-col p-4 lg:h-[calc(100vh-8rem)]">
+        <aside
+          className={`pl-card flex min-h-0 flex-col p-5 sm:p-6 ${phase === "edit" ? "lg:h-[calc(100vh-8.5rem)]" : ""}`}
+        >
+          {phase !== "edit" && (
+            <div className="mb-5">
+              <p className="m-0 text-xs font-bold uppercase tracking-[0.12em] text-tinta/60">Pas 2 de 3</p>
+              <h1 className="font-display m-0 mt-1 text-[28px] leading-tight">
+                {phase === "working" ? "Escoltant el vídeo…" : "Com fem els subtítols?"}
+              </h1>
+            </div>
+          )}
+
           {error && <ErrorBox>{error}</ErrorBox>}
 
           {phase === "setup" && (
-            <div className="space-y-4">
+            <div className="flex flex-col gap-4">
               {saved && saved.cues.length > 0 && (
                 <button
                   type="button"
@@ -283,28 +312,43 @@ export function Editor() {
                     setStyle({ ...DEFAULT_STYLE, ...saved.style });
                     setPhase("edit");
                   }}
-                  className="w-full rounded-2xl border-2 border-tinta bg-mel p-4 text-left shadow-[3px_3px_0_#1B1410]"
+                  className="pl-lift group flex w-full items-center gap-3 rounded-2xl border-[3px] border-tinta bg-mel p-4 text-left shadow-[3px_3px_0_#1B1410]"
                 >
-                  <span className="font-semibold">Continua on ho vas deixar</span>
-                  <span className="block text-sm text-tinta/70">
-                    {saved.cues.length} subtítols desats el {new Date(saved.savedAt).toLocaleString("ca")}
+                  <span aria-hidden="true" className="grid h-10 w-10 flex-none place-items-center rounded-full border-2 border-tinta bg-paper text-lg font-bold">
+                    ↺
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold">Continua on ho vas deixar</span>
+                    <span className="pl-num block text-sm text-tinta/75">
+                      {saved.cues.length} subtítols ·{" "}
+                      {new Date(saved.savedAt).toLocaleString("ca", { dateStyle: "medium", timeStyle: "short" })}
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="text-xl font-bold transition-transform group-hover:translate-x-1">
+                    →
                   </span>
                 </button>
               )}
 
-              <div className="rounded-2xl border-2 border-tinta bg-white p-5">
-                <h2 className="font-display text-lg font-semibold">Transcriu en català</h2>
-                <p className="mt-1 text-sm text-tinta/70">
-                  Escoltem el vídeo i t&apos;escrivim els subtítols paraula a paraula.
-                </p>
-                <label className="mt-4 block text-sm">
-                  Noms o paraules difícils <span className="text-tinta/70">(opcional)</span>
+              <div className="rounded-2xl border-[3px] border-tinta bg-white p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="m-0 text-lg font-bold">Transcriu-lo en català</h2>
+                    <p className="m-0 mt-1 text-sm text-tinta/70">Escoltem el vídeo i t&apos;escrivim els subtítols paraula a paraula.</p>
+                  </div>
+                  <span className="flex-none -rotate-3 rounded-full border-2 border-tinta bg-mel px-2.5 py-0.5 text-xs font-bold">
+                    Recomanat
+                  </span>
+                </div>
+                <label className="mt-4 block text-sm font-semibold">
+                  Noms o paraules difícils <span className="font-normal text-tinta/60">(opcional)</span>
                   <input
                     value={vocabulary}
                     onChange={(e) => setVocabulary(e.target.value)}
                     placeholder="p. ex. Picalletra, Vilafranca, Txell"
-                    className="mt-1 w-full rounded-lg border-2 border-tinta bg-white px-3 py-2 text-sm placeholder:text-tinta/50"
+                    className="mt-1.5 w-full rounded-xl border-2 border-tinta bg-paper px-3 py-2.5 text-base font-normal outline-none placeholder:text-tinta/45 focus:bg-white focus:shadow-[3px_3px_0_#1B1410]"
                   />
+                  <span className="mt-1 block text-xs font-normal text-tinta/60">Separa&apos;ls amb comes. Ens ajuda a escriure&apos;ls bé.</span>
                 </label>
                 {needsLogin ? (
                   <div className="mt-5 border-t-2 border-tinta/15 pt-4">
@@ -327,12 +371,12 @@ export function Editor() {
                       type="button"
                       onClick={startTranscription}
                       disabled={account.loading || tooLong}
-                      className="pl-btn pl-btn-mel pl-btn-lg mt-4 w-full"
+                      className="pl-btn pl-btn-mel pl-btn-lg mt-5 w-full"
                     >
                       Fes-me els subtítols
                     </button>
                     {account.usage && !tooLong && duration > 0 && (
-                      <p className="mt-2 text-center text-xs text-tinta/70">
+                      <p className="pl-num mb-0 mt-2.5 text-center text-xs text-tinta/70">
                         Gastarà uns {minutes(duration)} min dels {Math.floor(leftSeconds / 60)} que et queden aquest mes.
                       </p>
                     )}
@@ -341,11 +385,9 @@ export function Editor() {
               </div>
 
               {noKey && (
-                <div className="rounded-2xl border-2 border-tinta bg-white p-5 text-sm">
-                  <p className="font-semibold">La transcripció automàtica encara no està activada.</p>
-                  <p className="mt-1 text-tinta/70">
-                    Mentrestant, pots provar l&apos;editor amb uns subtítols d&apos;exemple.
-                  </p>
+                <div className="rounded-2xl border-[3px] border-tinta bg-white p-5 text-sm">
+                  <p className="m-0 font-bold">La transcripció automàtica encara no està activada.</p>
+                  <p className="m-0 mt-1 text-tinta/70">Mentrestant, pots provar l&apos;editor amb uns subtítols d&apos;exemple.</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -359,31 +401,24 @@ export function Editor() {
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-2 text-sm">
-                <button
-                  type="button"
-                  onClick={() => srtInput.current?.click()}
-                  className="pl-btn text-sm"
-                >
-                  Ja tinc un .srt
-                </button>
-                <button
-                  type="button"
+              <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.12em] text-tinta/55" aria-hidden="true">
+                <span className="h-0.5 flex-1 bg-tinta/15" />o bé<span className="h-0.5 flex-1 bg-tinta/15" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <OptionTile title="Ja tinc un .srt" text="Importa'ls i retoca'ls" onClick={() => srtInput.current?.click()}>
+                  <UploadIcon />
+                </OptionTile>
+                <OptionTile
+                  title="Començo en blanc"
+                  text="Escriu-los tu mateix"
                   onClick={() => {
                     setCues([], false);
                     setPhase("edit");
                   }}
-                  className="pl-btn text-sm"
                 >
-                  Començo en blanc
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPhase("pick")}
-                  className="rounded-full px-4 py-2 font-semibold hover:underline"
-                >
-                  Canvia de vídeo
-                </button>
+                  <PenIcon />
+                </OptionTile>
               </div>
               <input
                 ref={srtInput}
@@ -396,14 +431,13 @@ export function Editor() {
           )}
 
           {phase === "working" && (
-            <div className="rounded-2xl border-2 border-tinta bg-white p-6" role="status" aria-live="polite">
-              <h2 className="font-display text-lg font-semibold">Escoltant el vídeo…</h2>
-              <p className="pl-num mt-2 text-sm text-tinta/70">
+            <div role="status" aria-live="polite">
+              <p className="pl-num m-0 text-sm text-tinta/70">
                 {progress?.stage === "transcribing"
                   ? `Transcrivint: ${progress.done} de ${progress.total} trossos`
                   : "Traient l'àudio del vídeo"}
               </p>
-              <div className="mt-4 h-4 overflow-hidden rounded-full border-2 border-tinta bg-crema-2">
+              <div className="mt-4 h-5 overflow-hidden rounded-full border-[3px] border-tinta bg-white">
                 <div
                   className="h-full rounded-full bg-mel transition-[width] duration-(--pl-soft-dur) ease-(--pl-soft)"
                   style={{
@@ -414,6 +448,7 @@ export function Editor() {
                   }}
                 />
               </div>
+              <p className="m-0 mt-4 text-sm text-tinta/70">Pots anar mirant el vídeo mentrestant.</p>
             </div>
           )}
 
@@ -510,17 +545,26 @@ function Shell({
               const state = n < step ? "done" : n === step ? "now" : "next";
               return (
                 <li key={label} className="flex items-center gap-1" aria-current={state === "now" ? "step" : undefined}>
-                  {i > 0 && <span aria-hidden="true" className="mx-1 h-0.5 w-4 bg-tinta" />}
+                  {i > 0 && <span aria-hidden="true" className="mx-0.5 h-[3px] w-5 rounded-full bg-tinta" />}
                   <span
-                    className={`rounded-full border-2 px-3 py-1 ${
+                    className={`flex items-center gap-2 rounded-full border-2 py-1 pl-1 pr-3 ${
                       state === "now"
                         ? "border-tinta bg-mel shadow-[2px_2px_0_#1B1410]"
                         : state === "done"
                           ? "border-tinta bg-paper"
-                          : "border-transparent"
+                          : "border-dashed border-tinta"
                     }`}
                   >
-                    {n}. {label}
+                    <span
+                      aria-hidden="true"
+                      className={`pl-num grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${
+                        state === "next" ? "border-2 border-tinta" : "bg-tinta text-paper"
+                      }`}
+                    >
+                      {state === "done" ? "✓" : n}
+                    </span>
+                    {label}
+                    {state === "done" && <span className="sr-only"> (fet)</span>}
                   </span>
                 </li>
               );
@@ -539,8 +583,14 @@ function Shell({
 
 function ErrorBox({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="mb-4 mt-4 rounded-xl border-2 border-tinta bg-white px-4 py-3 text-sm font-semibold text-[#A3200A]">
-      {children}
+    <p
+      role="alert"
+      className="m-0 mb-4 flex items-start gap-3 rounded-2xl border-[3px] border-[#A3200A] bg-white px-4 py-3 text-sm font-semibold text-[#A3200A]"
+    >
+      <span aria-hidden="true" className="grid h-6 w-6 flex-none place-items-center rounded-full bg-[#A3200A] text-xs font-bold text-white">
+        !
+      </span>
+      <span className="pt-0.5">{children}</span>
     </p>
   );
 }
@@ -564,4 +614,73 @@ function AccountBadge({ account }: { account: Account }) {
       </span>
     </Link>
   );
+}
+
+function OptionTile({
+  title,
+  text,
+  onClick,
+  children,
+}: {
+  title: string;
+  text: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="pl-lift flex flex-col items-start gap-2 rounded-2xl border-[3px] border-tinta bg-white p-4 text-left shadow-[3px_3px_0_#1B1410]"
+    >
+      <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-xl border-2 border-tinta bg-paper">
+        {children}
+      </span>
+      <span className="font-bold leading-tight">{title}</span>
+      <span className="text-xs text-tinta/70">{text}</span>
+    </button>
+  );
+}
+
+const iconProps = {
+  width: 18,
+  height: 18,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2.5,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
+function UploadIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M12 15V4M7 9l5-5 5 5M5 15v4h14v-4" />
+    </svg>
+  );
+}
+
+function PenIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 7l3 3" />
+    </svg>
+  );
+}
+
+function FileIcon() {
+  return (
+    <svg {...iconProps} className="flex-none">
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="M10 9.5v5l4-2.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** 75.4 → «1:15» */
+function clock(seconds: number) {
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }

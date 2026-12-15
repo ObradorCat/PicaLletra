@@ -142,6 +142,13 @@ body {
     animation: none;
   }
 
+  /* L'escenari de l'editor: paper crema amb puntets, on es posa el vídeo. */
+  .pl-stage {
+    background-color: var(--color-crema-2);
+    background-image: radial-gradient(color-mix(in srgb, var(--tinta) 14%, transparent) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+  }
+
   /* Targetes que s'aixequen una mica en passar-hi el ratolí. */
   .pl-lift {
     transition:
