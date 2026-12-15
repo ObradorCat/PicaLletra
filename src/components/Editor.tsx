@@ -7,7 +7,7 @@ import { Player, type PlayerHandle } from "./Player";
 import { StylePanel } from "./StylePanel";
 import { buildCuesFromWords, cueAt, regroupCues } from "@/lib/cues";
 import { demoCues } from "@/lib/demo";
-import { exportBurnedVideo, pickMimeType, type ExportHandle } from "@/lib/exportVideo";
+import { canExportFast, exportBurnedVideo, pickMimeType, type ExportHandle } from "@/lib/exportVideo";
 import { DEFAULT_STYLE } from "@/lib/styles";
 import { downloadBlob, loadProject, loadStyle, saveProject, saveStyle } from "@/lib/storage";
 import { parseSubtitles, toSRT, toVTT } from "@/lib/subtitles";
@@ -454,7 +454,9 @@ export function Editor() {
               Cremant els subtítols…
             </h2>
             <p className="mt-2 text-sm text-tinta/70">
-              Es fa al teu dispositiu i tarda el mateix que dura el vídeo. No canviïs de pestanya mentrestant.
+              {canExportFast()
+                ? "Es fa al teu dispositiu. Sol anar més ràpid que la durada del vídeo. Deixa aquesta pestanya oberta."
+                : "Es fa al teu dispositiu i tarda el mateix que dura el vídeo. No canviïs de pestanya mentrestant."}
             </p>
             <div className="mt-6 h-5 overflow-hidden rounded-full border-2 border-tinta bg-crema-2">
               <div className="h-full bg-mel transition-[width] duration-(--pl-soft-dur) ease-(--pl-soft)" style={{ width: `${Math.round(exporting.fraction * 100)}%` }} />
@@ -467,7 +469,7 @@ export function Editor() {
             >
               Cancel·la
             </button>
-            {pickMimeType()?.includes("webm") && (
+            {!canExportFast() && pickMimeType()?.includes("webm") && (
               <p className="mt-4 text-xs text-tinta/70">
                 Aquest navegador exporta en WebM. Per a MP4, fes servir Chrome o Safari actualitzats.
               </p>
