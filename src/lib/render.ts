@@ -3,10 +3,28 @@ import { wordTimings } from "./cues";
 import { fade, springFromRest } from "./motion";
 import type { Cue, SubtitleStyle } from "./types";
 
+/** Rectangle en píxels del canvas. */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** On ha quedat dibuixat el subtítol: tot el bloc i cada paraula (per poder-hi clicar). */
+export interface SubtitleLayout {
+  box: Box;
+  words: (Box & { index: number })[];
+}
+
+/** Mida extra per a les paraules marcades com a «més grans», si no se'n diu cap altra. */
+export const MARK_SCALE = 1.4;
+
 /**
  * Dibuixa el subtítol que toca en un `canvas`.
  * Es fa servir igual per a la vista prèvia i per a l'exportació,
  * així el que veus és exactament el que s'exporta.
+ * Torna on ha quedat cada cosa, perquè l'editor pugui moure'l i triar paraules.
  */
 export function drawSubtitle(
   ctx: CanvasRenderingContext2D,
@@ -15,8 +33,9 @@ export function drawSubtitle(
   cue: Cue | undefined,
   time: number,
   style: SubtitleStyle,
-) {
-  if (!cue || !cue.text.trim()) return;
+  options: { measureOnly?: boolean } = {},
+): SubtitleLayout | null {
+  if (!cue || !cue.text.trim()) return null;
   const font = FONTS[style.font];
   const fontSize = (style.size / 100) * height;
   const fontCss = `${font.weight} ${fontSize}px ${font.family}`;
@@ -26,9 +45,10 @@ export function drawSubtitle(
   ctx.textAlign = "left";
   ctx.lineJoin = "round";
 
-  const words = wordTimings(cue).map((w) => ({
+  const words = wordTimings(cue).map((w, i) => ({
     ...w,
     text: style.uppercase ? w.text.toLocaleUpperCase("ca") : w.text,
+    mark: cue.marks?.[i],
   }));
   let active = -1;
   for (let i = 0; i < words.length; i++) if (time >= words[i].start) active = i;
@@ -39,7 +59,12 @@ export function drawSubtitle(
   // Amb l'efecte «salt» la paraula es fa més gran: li reservem lloc.
   const POP = 1.14;
   const reserve = style.highlight === "pop" ? POP : 1;
-  const measured = words.map((w) => ({ ...w, width: ctx.measureText(w.text).width * reserve }));
+  const measured = words.map((w, index) => {
+    const base = ctx.measureText(w.text).width * reserve;
+    // Una paraula molt gran no pot sortir del vídeo: si no hi cap, l'encongim fins que hi càpiga.
+    const markScale = Math.max(0.2, Math.min(w.mark?.scale ?? 1, maxWidth / Math.max(1, base)));
+    return { ...w, index, markScale, width: base * markScale };
+  });
   const lines: (typeof measured)[] = [];
   let line: typeof measured = [];
   let lineWidth = 0;
@@ -55,30 +80,57 @@ export function drawSubtitle(
   }
   if (line.length) lines.push(line);
 
-  const lineHeight = fontSize * 1.22;
-  const blockHeight = lines.length * lineHeight;
+  // Cada línia és tan alta com la paraula més gran que porta.
+  const baseLine = fontSize * 1.22;
+  const lineHeights = lines.map((ln) => baseLine * Math.max(1, ...ln.map((w) => w.markScale)));
+  const lineWidths = lines.map((ln) => ln.reduce((n, w, i) => n + w.width + (i ? space : 0), 0));
+  const blockHeight = lineHeights.reduce((a, b) => a + b, 0);
+  const blockWidth = Math.max(...lineWidths);
   const margin = height * 0.04;
+  const marginX = width * 0.04;
   let centerY = (style.position / 100) * height;
-  centerY = Math.min(Math.max(centerY, margin + blockHeight / 2), height - margin - blockHeight / 2);
-  const firstY = centerY - blockHeight / 2 + lineHeight / 2;
+  centerY = clamp(centerY, margin + blockHeight / 2, height - margin - blockHeight / 2);
+  let centerX = ((style.x ?? 50) / 100) * width;
+  centerX = clamp(centerX, marginX + blockWidth / 2, width - marginX - blockWidth / 2);
   const pad = fontSize * 0.22;
 
-  let index = 0;
-  lines.forEach((ln, li) => {
-    const total = ln.reduce((n, w, i) => n + w.width + (i ? space : 0), 0);
-    const y = firstY + li * lineHeight;
-    let x = (width - total) / 2;
+  const layout: SubtitleLayout = {
+    box: {
+      x: centerX - blockWidth / 2 - pad * 1.4,
+      y: centerY - blockHeight / 2,
+      w: blockWidth + pad * 2.8,
+      h: blockHeight,
+    },
+    words: [],
+  };
 
-    if (style.background === "box") {
+  let top = centerY - blockHeight / 2;
+  lines.forEach((ln, li) => {
+    const total = lineWidths[li];
+    const lineHeight = lineHeights[li];
+    const y = top + lineHeight / 2;
+    top += lineHeight;
+    let x = centerX - total / 2;
+
+    if (style.background === "box" && !options.measureOnly) {
       ctx.fillStyle = withAlpha(style.backgroundColor, style.backgroundOpacity);
       roundRect(ctx, x - pad * 1.4, y - lineHeight / 2, total + pad * 2.8, lineHeight, fontSize * 0.18);
       ctx.fill();
     }
 
     for (const w of ln) {
+      const index = w.index;
+      layout.words.push({ index, x, y: y - lineHeight / 2, w: w.width, h: lineHeight });
+      if (options.measureOnly) {
+        x += w.width + space;
+        continue;
+      }
       const glow = highlightAmount(index, active, words, time, style.highlight);
-      const scale = style.highlight === "pop" ? popScale(index, active, words, time, POP) : 1;
-      const textWidth = w.width / reserve;
+      const pop = style.highlight === "pop" ? popScale(index, active, words, time, POP) : 1;
+      const scale = pop * w.markScale;
+      // Amplada del text a mida normal (sense marca ni salt): després ho escalem tot junt.
+      const textWidth = w.width / reserve / w.markScale;
+      const wordLine = baseLine;
       ctx.save();
       ctx.translate(x + w.width / 2, y);
       ctx.scale(scale, scale);
@@ -87,15 +139,15 @@ export function drawSubtitle(
         ctx.save();
         ctx.globalAlpha *= glow;
         ctx.fillStyle = style.highlightColor;
-        roundRect(ctx, -textWidth / 2 - pad, -lineHeight / 2 + pad * 0.3, textWidth + pad * 2, lineHeight - pad * 0.6, fontSize * 0.16);
+        roundRect(ctx, -textWidth / 2 - pad, -wordLine / 2 + pad * 0.3, textWidth + pad * 2, wordLine - pad * 0.6, fontSize * 0.16);
         ctx.fill();
         ctx.restore();
       }
 
       if (style.shadow) {
         ctx.shadowColor = "rgba(0,0,0,0.55)";
-        ctx.shadowBlur = fontSize * 0.18;
-        ctx.shadowOffsetY = fontSize * 0.06;
+        ctx.shadowBlur = fontSize * 0.18 * w.markScale;
+        ctx.shadowOffsetY = fontSize * 0.06 * w.markScale;
       }
       if (style.outline > 0) {
         ctx.strokeStyle = style.outlineColor;
@@ -103,7 +155,7 @@ export function drawSubtitle(
         ctx.strokeText(w.text, -textWidth / 2, 0);
         ctx.shadowColor = "transparent";
       }
-      ctx.fillStyle = style.color;
+      ctx.fillStyle = w.mark?.color ?? style.color;
       ctx.fillText(w.text, -textWidth / 2, 0);
       // El color de la paraula activa entra i surt amb un fos curt, en lloc de canviar de cop.
       if (glow > 0 && (style.highlight === "color" || style.highlight === "pop")) {
@@ -115,10 +167,16 @@ export function drawSubtitle(
       ctx.restore();
 
       x += w.width + space;
-      index++;
     }
   });
   ctx.restore();
+  return layout;
+}
+
+function clamp(v: number, min: number, max: number) {
+  // Si el text és més gran que el vídeo, el deixem centrat.
+  if (min > max) return (min + max) / 2;
+  return Math.min(Math.max(v, min), max);
 }
 
 /** Temps del fos d'entrada i sortida del color de la paraula activa, en segons. */
