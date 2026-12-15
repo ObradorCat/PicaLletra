@@ -66,12 +66,13 @@ export function CueList({ cues, activeId, duration, onChange, onSeek, selectedWo
 
   if (!cues.length) {
     return (
-      <div className="rounded-2xl border-2 border-dashed border-tinta p-8 text-center text-tinta/70">
-        <p>No hi ha cap subtítol.</p>
+      <div className="flex flex-1 flex-col items-center justify-center rounded-2xl bg-tinta/[0.03] p-8 text-center">
+        <p className="m-0 font-semibold">Encara no hi ha cap subtítol</p>
+        <p className="m-0 mt-1 text-sm text-tinta/55">Posa el vídeo on vulguis i afegeix-ne un.</p>
         <button
           type="button"
           onClick={() => addAfter(-1)}
-          className="pl-btn pl-btn-mel mt-4"
+          className="ed-btn ed-btn-primary mt-4"
         >
           Afegeix el primer
         </button>
@@ -81,53 +82,57 @@ export function CueList({ cues, activeId, duration, onChange, onSeek, selectedWo
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="pl-num mb-2 flex items-center justify-between text-xs text-tinta/70">
+      <div className="pl-num mb-2 flex items-center justify-between gap-3 px-1 text-xs text-tinta/55">
         <span>
-          {cues.length} subtítols · <kbd className="rounded bg-crema-2 px-1">Enter</kbd> divideix al cursor
+          {cues.length} subtítols · <kbd className="rounded border border-tinta/15 bg-white px-1 font-sans">Enter</kbd> divideix
         </span>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
+        <label className="flex cursor-pointer items-center gap-2 font-medium">
           Segueix el vídeo
+          <input type="checkbox" className="ed-switch scale-[0.8]" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
         </label>
       </div>
-      <ol ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+      <ol ref={listRef} className="-mx-1 min-h-0 flex-1 space-y-1 overflow-y-auto px-1 pb-2">
         {cues.map((cue, i) => {
           const active = cue.id === activeId;
           return (
             <li
               key={cue.id}
               data-id={cue.id}
-              className={`rounded-2xl border-2 border-tinta p-3 transition-[background-color,box-shadow] duration-(--pl-soft-dur) ease-(--pl-soft) ${
-                active ? "bg-mel shadow-[3px_3px_0_#1B1410]" : "bg-white"
+              className={`group/cue relative rounded-2xl px-3 pb-2.5 pt-2 transition-[background-color,box-shadow] duration-(--pl-soft-dur) ease-(--pl-soft) focus-within:bg-white focus-within:shadow-[0_0_0_1px_rgb(27_20_16/0.12),0_4px_14px_-6px_rgb(27_20_16/0.2)] ${
+                active ? "bg-mel/35" : "hover:bg-tinta/[0.035]"
               }`}
             >
-              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+              {active && <span aria-hidden="true" className="absolute inset-y-3 left-0 w-[3px] rounded-full bg-bitxo" />}
+              <div className="mb-0.5 flex flex-wrap items-center gap-1 text-xs">
                 <button
                   type="button"
                   onClick={() => onSeek(cue.start)}
-                  className="rounded-full bg-tinta px-2.5 py-1 font-bold text-paper hover:bg-tinta-3"
+                  className={`pl-num grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[11px] font-bold transition-colors ${
+                    active ? "bg-tinta text-paper" : "bg-tinta/[0.07] text-tinta/60 hover:bg-tinta hover:text-paper"
+                  }`}
                   aria-label={`Reprodueix des del subtítol ${i + 1}`}
+                  title="Reprodueix des d'aquí"
                 >
-                  ▶ {i + 1}
+                  {i + 1}
                 </button>
                 <TimeInput label="Inici" value={cue.start} onCommit={(v) => update(cue.id, { start: v })} />
-                <span className="text-tinta/70">→</span>
+                <span aria-hidden="true" className="text-tinta/30">–</span>
                 <TimeInput label="Final" value={cue.end} onCommit={(v) => update(cue.id, { end: v })} />
-                {cue.end <= cue.start && <span className="font-semibold text-[#A3200A]">El final ha de ser després de l&apos;inici</span>}
-                <div className="ml-auto flex gap-1">
+                {cue.end <= cue.start && <span className="font-semibold text-[#C2290C]">El final ha de ser després de l&apos;inici</span>}
+                <div className="ml-auto flex gap-0.5 opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/cue:opacity-100 [@media(hover:hover)]:group-focus-within/cue:opacity-100">
                   {onSelectWord && (
                     <IconButton label="Destaca paraules (més grans o d'un altre color)" onClick={() => toggleWords(cue.id)} pressed={openWords.has(cue.id) || !!cue.marks}>
-                      ✦
+                      <Ico d="M12 3l2.2 5.6L20 9.3l-4.5 3.9L17 19l-5-3.1L7 19l1.5-5.8L4 9.3l5.8-.7z" />
                     </IconButton>
                   )}
                   <IconButton label="Uneix amb el següent" onClick={() => mergeNext(i)} disabled={i === cues.length - 1}>
-                    ⤓
+                    <Ico d="M12 4v10M7 9l5 5 5-5M5 20h14" />
                   </IconButton>
                   <IconButton label="Afegeix-ne un després" onClick={() => addAfter(i)}>
-                    +
+                    <Ico d="M12 5v14M5 12h14" />
                   </IconButton>
                   <IconButton label="Esborra" onClick={() => remove(cue.id)}>
-                    ✕
+                    <Ico d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
                   </IconButton>
                 </div>
               </div>
@@ -145,7 +150,7 @@ export function CueList({ cues, activeId, duration, onChange, onSeek, selectedWo
                     split(i, e.currentTarget.selectionStart);
                   }
                 }}
-                className="w-full resize-none rounded-lg bg-transparent px-1 text-base leading-snug text-tinta outline-none focus:bg-white"
+                className="block w-full resize-none bg-transparent px-0.5 text-[15px] leading-snug text-tinta outline-none"
                 aria-label={`Text del subtítol ${i + 1}`}
               />
               {onSelectWord && (openWords.has(cue.id) || cue.marks) && (
@@ -163,8 +168,8 @@ export function CueList({ cues, activeId, duration, onChange, onSeek, selectedWo
                           if (!selected) onSeek(w.start + 0.01);
                         }}
                         title="Toca per destacar-la"
-                        className={`rounded-md border-2 px-1.5 py-0.5 text-sm ${
-                          selected ? "border-tinta bg-mel" : mark ? "border-tinta bg-tinta" : "border-tinta/20 bg-white hover:border-tinta"
+                        className={`rounded-lg px-2 py-0.5 text-sm transition-colors ${
+                          selected ? "bg-mel ring-2 ring-tinta" : mark ? "bg-tinta" : "bg-tinta/[0.06] hover:bg-tinta/[0.12]"
                         } ${mark?.scale && mark.scale > 1 ? "font-extrabold" : ""}`}
                         style={mark && !selected ? { color: mark.color ?? "#FFFFFF" } : undefined}
                       >
@@ -197,7 +202,7 @@ function TimeInput({ label, value, onCommit }: { label: string; value: number; o
         setDraft(null);
       }}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-      className="w-[4.6rem] rounded-md border-2 border-tinta bg-white px-1.5 py-1 font-mono text-xs text-tinta tabular-nums"
+      className="w-[4.2rem] rounded-md border border-transparent bg-transparent px-1 py-0.5 text-xs text-tinta/55 tabular-nums outline-none hover:border-tinta/15 focus:border-tinta focus:bg-white focus:text-tinta"
     />
   );
 }
@@ -223,11 +228,19 @@ function IconButton({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={pressed}
-      className={`grid h-7 w-6 place-items-center rounded-md hover:bg-crema-2 hover:text-tinta disabled:opacity-30 ${
-        pressed ? "bg-crema-2 text-tinta" : "text-tinta/70"
+      className={`pl-press grid h-7 w-7 place-items-center rounded-full hover:bg-tinta/[0.07] hover:text-tinta disabled:opacity-25 disabled:hover:bg-transparent ${
+        pressed ? "text-bitxo" : "text-tinta/50"
       }`}
     >
       {children}
     </button>
+  );
+}
+
+function Ico({ d }: { d: string }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
   );
 }
