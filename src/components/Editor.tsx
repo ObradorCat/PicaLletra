@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CueList } from "./CueList";
 import { Logo } from "./Logo";
-import { Player, type PlayerHandle } from "./Player";
+import { Player, type PlayerHandle, type WordRef } from "./Player";
 import { StylePanel } from "./StylePanel";
 import { buildCuesFromWords, cueAt, regroupCues } from "@/lib/cues";
 import { demoCues } from "@/lib/demo";
@@ -45,6 +45,7 @@ export function Editor() {
   const [noKey, setNoKey] = useState(false);
   const [vocabulary, setVocabulary] = useState("");
   const [tab, setTab] = useState<"text" | "style">("text");
+  const [selectedWord, setSelectedWord] = useState<WordRef | null>(null);
   const [exporting, setExporting] = useState<{ fraction: number; handle: ExportHandle } | null>(null);
   const account = useAccount();
   const player = useRef<PlayerHandle>(null);
@@ -260,6 +261,10 @@ export function Editor() {
               style={style}
               onTime={setTime}
               onDuration={setDuration}
+              onStyleChange={phase === "edit" ? setStyle : undefined}
+              onCuesChange={setCues}
+              selectedWord={selectedWord}
+              onSelectWord={setSelectedWord}
             />
           )}
           <p className="mt-2 truncate text-center text-sm font-semibold">{file?.name}</p>
@@ -434,6 +439,8 @@ export function Editor() {
                   duration={duration}
                   onChange={setCues}
                   onSeek={(t) => player.current?.seek(t)}
+                  selectedWord={selectedWord}
+                  onSelectWord={setSelectedWord}
                 />
               ) : (
                 <StylePanel

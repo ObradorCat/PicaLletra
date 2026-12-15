@@ -13,6 +13,15 @@ export interface Cue {
   text: string;
   /** Temps de cada paraula, si el model els ha donat. */
   words?: Word[];
+  /** Paraules destacades a mà, per posició dins del text (0 = la primera). */
+  marks?: Record<number, WordMark>;
+}
+
+/** Com es destaca una paraula concreta: més gran, d'un altre color, o totes dues. */
+export interface WordMark {
+  /** Multiplica la mida de la lletra (1 = igual). */
+  scale?: number;
+  color?: string;
 }
 
 export type FontKey =
@@ -46,6 +55,8 @@ export interface SubtitleStyle {
   backgroundOpacity: number;
   /** Posició vertical del centre del text, en % des de dalt. */
   position: number;
+  /** Posició horitzontal del centre del text, en % des de l'esquerra (si no hi és, 50). */
+  x?: number;
   /** Paraules màximes per subtítol en tallar automàticament. */
   maxWords: number;
 }

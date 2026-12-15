@@ -28,7 +28,7 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
             <button
               key={p.id}
               type="button"
-              onClick={() => onChange({ ...p.style, maxWords: style.maxWords })}
+              onClick={() => onChange({ ...p.style, maxWords: style.maxWords, x: style.x })}
               className="flex h-16 items-center justify-center rounded-2xl border-2 border-tinta bg-tinta px-2 hover:shadow-[3px_3px_0_#1B1410]"
             >
               <span
@@ -67,7 +67,7 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
             ))}
           </select>
         </Row>
-        <Range label="Mida" min={2.5} max={10} step={0.1} value={style.size} onChange={(v) => set("size", v)} />
+        <Range label="Mida" min={2.5} max={14} step={0.1} value={style.size} onChange={(v) => set("size", v)} />
         <Toggle label="Tot en majúscules" checked={style.uppercase} onChange={(v) => set("uppercase", v)} />
         <ColorRow label="Color del text" value={style.color} onChange={(v) => set("color", v)} />
       </Section>
@@ -120,7 +120,16 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
       </Section>
 
       <Section title="Posició i tall">
-        <Range label="Altura (de dalt a baix)" min={8} max={92} step={1} value={style.position} onChange={(v) => set("position", v)} />
+        <p className="text-xs text-tinta/70">
+          També pots arrossegar el subtítol sobre el vídeo i estirar-ne una cantonada per fer-lo més gran.
+        </p>
+        <Range label="Altura (de dalt a baix)" min={5} max={95} step={1} value={style.position} onChange={(v) => set("position", v)} />
+        <Range label="D'esquerra a dreta" min={5} max={95} step={1} value={style.x ?? 50} onChange={(v) => set("x", v)} />
+        {(style.x ?? 50) !== 50 && (
+          <button type="button" onClick={() => set("x", 50)} className="pl-btn w-full text-sm">
+            Centra&apos;l al mig
+          </button>
+        )}
         <Range label="Paraules per subtítol" min={1} max={12} step={1} value={style.maxWords} onChange={(v) => set("maxWords", v)} />
         <button
           type="button"

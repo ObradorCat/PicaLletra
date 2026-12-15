@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { mergeCues, newId, splitCue } from "@/lib/cues";
+import { mergeCues, newId, remapMarks, splitCue, wordTimings } from "@/lib/cues";
 import { formatShort, parseShort } from "@/lib/time";
 import type { Cue } from "@/lib/types";
 
@@ -11,11 +11,22 @@ interface Props {
   duration: number;
   onChange: (cues: Cue[]) => void;
   onSeek: (time: number) => void;
+  selectedWord?: { cueId: string; index: number } | null;
+  onSelectWord?: (word: { cueId: string; index: number } | null) => void;
 }
 
-export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
+export function CueList({ cues, activeId, duration, onChange, onSeek, selectedWord, onSelectWord }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
   const [follow, setFollow] = useState(true);
+  // Subtítols amb la fila de paraules oberta per destacar-ne alguna.
+  const [openWords, setOpenWords] = useState<Set<string>>(new Set());
+  const toggleWords = (id: string) =>
+    setOpenWords((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   // Mantenim a la vista el subtítol que s'està reproduint.
   useEffect(() => {
@@ -104,6 +115,11 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
                 <TimeInput label="Final" value={cue.end} onCommit={(v) => update(cue.id, { end: v })} />
                 {cue.end <= cue.start && <span className="font-semibold text-[#A3200A]">El final ha de ser després de l&apos;inici</span>}
                 <div className="ml-auto flex gap-1">
+                  {onSelectWord && (
+                    <IconButton label="Destaca paraules (més grans o d'un altre color)" onClick={() => toggleWords(cue.id)} pressed={openWords.has(cue.id) || !!cue.marks}>
+                      ✦
+                    </IconButton>
+                  )}
                   <IconButton label="Uneix amb el següent" onClick={() => mergeNext(i)} disabled={i === cues.length - 1}>
                     ⤓
                   </IconButton>
@@ -118,7 +134,10 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
               <textarea
                 value={cue.text}
                 rows={Math.min(3, Math.max(1, Math.ceil(cue.text.length / 38)))}
-                onChange={(e) => update(cue.id, { text: e.target.value.replace(/\n/g, " ") })}
+                onChange={(e) => {
+                  const text = e.target.value.replace(/\n/g, " ");
+                  update(cue.id, { text, marks: remapMarks(cue.text, text, cue.marks) });
+                }}
                 onFocus={() => onSeek(cue.start + 0.01)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
@@ -129,6 +148,32 @@ export function CueList({ cues, activeId, duration, onChange, onSeek }: Props) {
                 className="w-full resize-none rounded-lg bg-transparent px-1 text-base leading-snug text-tinta outline-none focus:bg-white"
                 aria-label={`Text del subtítol ${i + 1}`}
               />
+              {onSelectWord && (openWords.has(cue.id) || cue.marks) && (
+                <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label={`Paraules del subtítol ${i + 1}`}>
+                  {wordTimings(cue).map((w, wi) => {
+                    const mark = cue.marks?.[wi];
+                    const selected = selectedWord?.cueId === cue.id && selectedWord.index === wi;
+                    return (
+                      <button
+                        key={wi}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => {
+                          onSelectWord(selected ? null : { cueId: cue.id, index: wi });
+                          if (!selected) onSeek(w.start + 0.01);
+                        }}
+                        title="Toca per destacar-la"
+                        className={`rounded-md border-2 px-1.5 py-0.5 text-sm ${
+                          selected ? "border-tinta bg-mel" : mark ? "border-tinta bg-tinta" : "border-tinta/20 bg-white hover:border-tinta"
+                        } ${mark?.scale && mark.scale > 1 ? "font-extrabold" : ""}`}
+                        style={mark && !selected ? { color: mark.color ?? "#FFFFFF" } : undefined}
+                      >
+                        {w.text}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </li>
           );
         })}
@@ -161,11 +206,13 @@ function IconButton({
   label,
   onClick,
   disabled,
+  pressed,
   children,
 }: {
   label: string;
   onClick: () => void;
   disabled?: boolean;
+  pressed?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -175,7 +222,10 @@ function IconButton({
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className="grid h-7 w-7 place-items-center rounded-md text-tinta/70 hover:bg-crema-2 hover:text-tinta disabled:opacity-30"
+      aria-pressed={pressed}
+      className={`grid h-7 w-6 place-items-center rounded-md hover:bg-crema-2 hover:text-tinta disabled:opacity-30 ${
+        pressed ? "bg-crema-2 text-tinta" : "text-tinta/70"
+      }`}
     >
       {children}
     </button>

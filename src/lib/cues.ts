@@ -1,4 +1,4 @@
-import type { Cue, Word } from "./types";
+import type { Cue, Word, WordMark } from "./types";
 
 let counter = 0;
 export function newId(): string {
@@ -68,7 +68,91 @@ export function buildCuesFromWords(words: Word[], opts: BuildOptions): Cue[] {
 /** Torna a agrupar tots els subtítols amb un altre nombre de paraules. */
 export function regroupCues(cues: Cue[], maxWords: number): Cue[] {
   const words = cues.flatMap((c) => wordTimings(c));
-  return buildCuesFromWords(words, { maxWords });
+  // Les marques van per posició global de paraula, així no es perden en tornar a tallar.
+  const globalMarks: (WordMark | undefined)[] = cues.flatMap((c) => wordTimings(c).map((_, i) => c.marks?.[i]));
+  const rebuilt = buildCuesFromWords(words, { maxWords });
+  let offset = 0;
+  for (const cue of rebuilt) {
+    const count = cue.words?.length ?? 0;
+    const marks = collectMarks(globalMarks.slice(offset, offset + count));
+    if (marks) cue.marks = marks;
+    offset += count;
+  }
+  return rebuilt;
+}
+
+function collectMarks(list: (WordMark | undefined)[]): Record<number, WordMark> | undefined {
+  const out: Record<number, WordMark> = {};
+  list.forEach((m, i) => {
+    if (m) out[i] = m;
+  });
+  return Object.keys(out).length ? out : undefined;
+}
+
+function tokens(text: string) {
+  return text.split(/\s+/).filter(Boolean);
+}
+
+const norm = (t: string) => t.toLocaleLowerCase("ca").replace(/[^\p{L}\p{N}]/gu, "");
+
+/**
+ * Quan s'edita el text d'un subtítol, les paraules marcades han de seguir
+ * a la mateixa paraula encara que se n'afegeixin o se n'esborrin d'altres.
+ */
+export function remapMarks(
+  oldText: string,
+  newText: string,
+  marks: Record<number, WordMark> | undefined,
+): Record<number, WordMark> | undefined {
+  if (!marks || !Object.keys(marks).length) return undefined;
+  const a = tokens(oldText);
+  const b = tokens(newText);
+  if (a.length === b.length) return marks;
+  let prefix = 0;
+  while (prefix < a.length && prefix < b.length && a[prefix] === b[prefix]) prefix++;
+  let suffix = 0;
+  while (
+    suffix < a.length - prefix &&
+    suffix < b.length - prefix &&
+    a[a.length - 1 - suffix] === b[b.length - 1 - suffix]
+  )
+    suffix++;
+  const out: Record<number, WordMark> = {};
+  for (const [key, mark] of Object.entries(marks)) {
+    const i = Number(key);
+    let j = -1;
+    if (i < prefix) j = i;
+    else if (i >= a.length - suffix) j = b.length - (a.length - i);
+    else {
+      // Paraula del tros canviat: busquem la mateixa paraula més a prop.
+      const target = norm(a[i] ?? "");
+      let best = Infinity;
+      b.forEach((t, k) => {
+        if (target && norm(t) === target && Math.abs(k - i) < best && !(k in out)) {
+          best = Math.abs(k - i);
+          j = k;
+        }
+      });
+    }
+    if (j >= 0 && j < b.length) out[j] = mark;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Posa, canvia o treu la marca d'una paraula. */
+export function setMark(cue: Cue, index: number, mark: WordMark | null): Cue {
+  const marks = { ...(cue.marks ?? {}) };
+  const clean = mark && (mark.scale && mark.scale !== 1 ? true : !!mark.color);
+  if (clean && mark) {
+    const m: WordMark = {};
+    if (mark.scale && mark.scale !== 1) m.scale = mark.scale;
+    if (mark.color) m.color = mark.color;
+    marks[index] = m;
+  } else delete marks[index];
+  if (Object.keys(marks).length) return { ...cue, marks };
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { marks: _gone, ...rest } = cue;
+  return rest;
 }
 
 /**
@@ -107,21 +191,40 @@ export function splitCue(cue: Cue, at: number): [Cue, Cue] | null {
     : cue.start + (cue.end - cue.start) * (at / cue.text.length);
   const lw = aligned ? timings.slice(0, leftCount) : undefined;
   const rw = aligned ? timings.slice(leftCount) : undefined;
-  return [
-    { id: newId(), start: cue.start, end: mid, text: left, words: lw },
-    { id: newId(), start: mid, end: cue.end, text: right, words: rw },
-  ];
+  // Les marques de la dreta compten des del final, per si el tall parteix una paraula.
+  const shift = timings.length - rightCount;
+  const lm: (WordMark | undefined)[] = [];
+  const rm: (WordMark | undefined)[] = [];
+  for (const [key, mark] of Object.entries(cue.marks ?? {})) {
+    const i = Number(key);
+    if (i < leftCount) lm[i] = mark;
+    if (i >= shift) rm[i - shift] = mark;
+  }
+  const a: Cue = { id: newId(), start: cue.start, end: mid, text: left, words: lw };
+  const b: Cue = { id: newId(), start: mid, end: cue.end, text: right, words: rw };
+  const am = collectMarks(lm);
+  const bm = collectMarks(rm);
+  if (am) a.marks = am;
+  if (bm) b.marks = bm;
+  return [a, b];
 }
 
 /** Uneix dos subtítols seguits. */
 export function mergeCues(a: Cue, b: Cue): Cue {
-  return {
+  const aWords = wordTimings(a);
+  const merged: Cue = {
     id: newId(),
     start: Math.min(a.start, b.start),
     end: Math.max(a.end, b.end),
     text: `${a.text.trim()} ${b.text.trim()}`,
-    words: [...wordTimings(a), ...wordTimings(b)],
+    words: [...aWords, ...wordTimings(b)],
   };
+  const marks = collectMarks([
+    ...aWords.map((_, i) => a.marks?.[i]),
+    ...wordTimings(b).map((_, i) => b.marks?.[i]),
+  ]);
+  if (marks) merged.marks = marks;
+  return merged;
 }
 
 export function cueAt(cues: Cue[], time: number): Cue | undefined {
