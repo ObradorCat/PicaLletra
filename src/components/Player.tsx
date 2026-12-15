@@ -84,7 +84,7 @@ export const Player = forwardRef<PlayerHandle, Props>(function Player(
         src={src}
         controls
         playsInline
-        className="block max-h-[62vh] max-w-full lg:max-h-[72vh]"
+        className="block max-h-[52vh] max-w-full lg:max-h-[calc(100vh-15rem)]"
         onLoadedMetadata={(e) => onDuration(e.currentTarget.duration)}
       />
       <canvas
