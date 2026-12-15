@@ -142,13 +142,14 @@ export function remapMarks(
 /** Posa, canvia o treu la marca d'una paraula. */
 export function setMark(cue: Cue, index: number, mark: WordMark | null): Cue {
   const marks = { ...(cue.marks ?? {}) };
-  const clean = mark && (mark.scale && mark.scale !== 1 ? true : !!mark.color);
-  if (clean && mark) {
-    const m: WordMark = {};
-    if (mark.scale && mark.scale !== 1) m.scale = mark.scale;
-    if (mark.color) m.color = mark.color;
-    marks[index] = m;
-  } else delete marks[index];
+  const m: WordMark = {};
+  if (mark?.scale && mark.scale !== 1) m.scale = mark.scale;
+  if (mark?.color) m.color = mark.color;
+  if (mark?.fx) m.fx = mark.fx;
+  if (mark?.emoji) m.emoji = mark.emoji;
+  if (mark?.auto && Object.keys(m).length) m.auto = true;
+  if (Object.keys(m).length) marks[index] = m;
+  else delete marks[index];
   if (Object.keys(marks).length) return { ...cue, marks };
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { marks: _gone, ...rest } = cue;

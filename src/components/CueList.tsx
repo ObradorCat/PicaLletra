@@ -169,6 +169,7 @@ export function CueList({ cues, activeId, duration, onChange, onSeek, selectedWo
                         style={mark && !selected ? { color: mark.color ?? "#FFFFFF" } : undefined}
                       >
                         {w.text}
+                        {mark?.emoji ? ` ${mark.emoji}` : ""}
                       </button>
                     );
                   })}
