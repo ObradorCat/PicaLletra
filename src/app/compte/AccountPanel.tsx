@@ -1,0 +1,36 @@
+"use client";
+
+import Link from "next/link";
+import { LoginForm } from "@/components/LoginForm";
+import { UsageMeter } from "@/components/UsageMeter";
+import { useAccount } from "@/lib/useAccount";
+
+export function AccountPanel() {
+  const account = useAccount();
+
+  if (account.loading) return <p className="text-tinta/70">Carregant…</p>;
+  if (!account.session) return <LoginForm next="/compte" />;
+
+  return (
+    <div className="space-y-5">
+      <p className="text-tinta/80">
+        Has entrat com a <strong className="break-all">{account.email}</strong>.
+      </p>
+      <div className="rounded-2xl border-2 border-tinta bg-white p-4">
+        <p className="mb-2 text-sm font-semibold">
+          Pla {account.usage?.plan === "premium" ? "Premium" : "gratis"}
+        </p>
+        {account.usage ? <UsageMeter usage={account.usage} /> : <p className="text-sm text-tinta/70">Carregant minuts…</p>}
+        <p className="mt-2 text-xs text-tinta/70">Els minuts es renoven el dia 1 de cada mes.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Link href="/editor" className="pl-btn pl-btn-mel">
+          Ves a l&apos;editor
+        </Link>
+        <button type="button" onClick={account.signOut} className="pl-btn">
+          Surt
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -17,7 +17,20 @@ subtítols paraula a paraula, els retoques, els vesteixes i exportes el vídeo a
   Safari; WebM en navegadors que no poden fer MP4).
 - Es **desa sol** al navegador: si tornes a obrir el mateix vídeo, pots continuar on ho havies deixat.
 
-Encara no hi ha comptes d'usuari, límit de minuts ni Premium: això vindrà amb Supabase.
+## Comptes i minuts
+
+Per transcriure cal un compte (enllaç per correu i, si s'activa, Google). El pla gratis té
+30 minuts de transcripció al mes; el comptador surt a l'editor i a «El meu compte».
+El límit el comprova el servidor: abans d'enviar cada tros d'àudio, en mesura la durada i
+la reserva a la base de dades de manera atòmica; si la transcripció falla, es retorna.
+
+Muntatge a Supabase:
+1. Executa `supabase/migrations/20261214000000_comptes_i_minuts.sql` al projecte.
+2. A Authentication → URL Configuration: Site URL `https://picalletra.vercel.app` i,
+   a Redirect URLs, `https://picalletra.vercel.app/**` i `http://localhost:3000/**`.
+3. Posa les variables de `.env.example` (Supabase) a Vercel.
+
+Sense variables de Supabase, la web funciona com abans: sense comptes i sense límit.
 
 ## Per provar-ho a l'ordinador
 
@@ -40,4 +53,6 @@ I obres http://localhost:3000.
 - `src/lib/render.ts`: dibuixa els subtítols en un canvas. El fan servir la vista prèvia i l'exportació,
   així el que es veu és el que s'exporta.
 - `src/lib/exportVideo.ts`: crema els subtítols amb canvas + MediaRecorder.
+- `src/lib/server/accounts.ts` + `src/app/api/usage/route.ts`: comptes i minuts al servidor.
+- `src/lib/useAccount.ts`, `src/components/LoginForm.tsx`, `src/app/entra`, `src/app/compte`: comptes al navegador.
 - Proves: `npm test` (Vitest).

@@ -6,7 +6,14 @@
  *   GROQ_API_KEY            clau de Groq (obligatòria per transcriure de veritat)
  *   TRANSCRIBE_API_URL      per canviar de servei (per defecte, Groq)
  *   TRANSCRIBE_MODEL        model (per defecte whisper-large-v3)
+ *
+ * Si els comptes estan activats (Supabase configurat), cal haver entrat i cada tros
+ * descompta la seva durada dels minuts del mes abans d'enviar-lo a transcriure.
  */
+
+import { accountsEnabled, refundSeconds, reserveSeconds, userFromRequest } from "@/lib/server/accounts";
+import type { Usage } from "@/lib/plans";
+import { wavDurationSeconds } from "@/lib/wav";
 
 const DEFAULT_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 const MAX_BYTES = 4 * 1024 * 1024; // els trossos que enviem fan ~2 MB
@@ -41,6 +48,32 @@ export async function POST(request: Request) {
   }
   const prompt = form.get("prompt");
 
+  // Comptes i límit de minuts.
+  let userId: string | null = null;
+  let seconds = 0;
+  let usage: Usage | null = null;
+  if (accountsEnabled()) {
+    userId = await userFromRequest(request);
+    if (!userId) {
+      return Response.json(
+        { error: "login", message: "Entra al teu compte per transcriure." },
+        { status: 401 },
+      );
+    }
+    const duration = wavDurationSeconds(await file.arrayBuffer());
+    if (duration === null) {
+      return Response.json({ error: "bad-audio", message: "L'àudio no té el format esperat." }, { status: 400 });
+    }
+    seconds = duration;
+    usage = await reserveSeconds(userId, seconds);
+    if (!usage) {
+      return Response.json(
+        { error: "limit", message: "Has arribat al límit de minuts d'aquest mes." },
+        { status: 402 },
+      );
+    }
+  }
+
   const body = new FormData();
   body.append("file", file, "audio.wav");
   body.append("model", process.env.TRANSCRIBE_MODEL ?? "whisper-large-v3");
@@ -55,9 +88,13 @@ export async function POST(request: Request) {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}` },
     body,
-  });
+  }).catch(() => null);
 
-  if (!res.ok) {
+  if (!res?.ok) {
+    if (userId) await refundSeconds(userId, seconds);
+    if (!res) {
+      return Response.json({ error: "upstream", message: "El servei de transcripció ha fallat." }, { status: 502 });
+    }
     const detail = await res.text().catch(() => "");
     console.error("Error de transcripció", res.status, detail.slice(0, 500));
     return Response.json(
@@ -84,5 +121,5 @@ export async function POST(request: Request) {
     });
   }
 
-  return Response.json({ text: data.text ?? "", words: words.filter((w) => w.text) });
+  return Response.json({ text: data.text ?? "", words: words.filter((w) => w.text), usage });
 }
