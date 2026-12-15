@@ -5,6 +5,7 @@ import { Logo, Wordmark } from "@/components/Logo";
 import { StylePicker } from "@/components/StylePicker";
 import { HeroPhone } from "@/components/motion/HeroPhone";
 import { Reveal } from "@/components/motion/Reveal";
+import { PereScene } from "@/components/PereScene";
 
 const ADVANTAGES = [
   {
@@ -112,30 +113,7 @@ export default function Home() {
           </div>
           <div className="flex justify-center">
             <HeroPhone className="relative w-[min(100%,320px)]">
-              <div className="relative aspect-[9/16] overflow-hidden rounded-[36px] border-[3px] border-tinta bg-paper shadow-[6px_6px_0_#1B1410]">
-                {/* Fons: paret crema amb puntets, com un plató de casa */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 opacity-60"
-                  style={{
-                    backgroundImage: "radial-gradient(#F7E2C2 2.5px, transparent 2.5px)",
-                    backgroundSize: "18px 18px",
-                  }}
-                />
-                {/* Un «llum» groc darrere el cap */}
-                <div aria-hidden="true" className="absolute left-1/2 top-[36%] aspect-square w-[88%] -translate-x-1/2 rounded-full border-[3px] border-tinta bg-mel" />
-                <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border-2 border-tinta bg-paper px-2.5 py-0.5 text-xs font-bold">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-bitxo" aria-hidden="true" />
-                  REC
-                </div>
-                {/* eslint-disable-next-line @next/next/no-img-element -- dibuix oficial d'en Pere, ja optimitzat */}
-                <img
-                  src="/portada/pere-saluda.webp"
-                  alt="En Pere, la mascota de Picalletra, saludant a càmera"
-                  width={423}
-                  height={313}
-                  className="absolute bottom-0 left-[-22%] h-[58%] w-auto max-w-none"
-                />
+              <PereScene pose="saluda" className="rounded-[36px]">
                 <p
                   className="font-display absolute inset-x-3 top-[17%] m-0 text-center text-[34px] leading-tight text-white"
                   style={{ WebkitTextStroke: "6px #000", paintOrder: "stroke fill" }}
@@ -144,7 +122,7 @@ export default function Home() {
                   <span className="pl-kara [animation-delay:2s]">bona</span>{" "}
                   <span className="pl-kara [animation-delay:3s]">gent!</span>
                 </p>
-              </div>
+              </PereScene>
               <span className="absolute -bottom-4 -right-3 -rotate-3 rounded-full border-[3px] border-tinta bg-mel px-4 py-2 font-bold shadow-[3px_3px_0_#1B1410]">
                 Sense marca d&apos;aigua
               </span>
