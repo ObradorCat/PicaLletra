@@ -147,6 +147,7 @@ export function setMark(cue: Cue, index: number, mark: WordMark | null): Cue {
   if (mark?.color) m.color = mark.color;
   if (mark?.fx) m.fx = mark.fx;
   if (mark?.emoji) m.emoji = mark.emoji;
+  if (mark?.auto && Object.keys(m).length) m.auto = true;
   if (Object.keys(m).length) marks[index] = m;
   else delete marks[index];
   if (Object.keys(marks).length) return { ...cue, marks };

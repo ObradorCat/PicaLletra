@@ -26,6 +26,8 @@ export interface WordMark {
   fx?: WordFx;
   /** Emoji que salta de la paraula quan es diu. */
   emoji?: string;
+  /** La va posar «Paraules clau automàtiques» (es pot treure de cop). */
+  auto?: boolean;
 }
 
 /** Animacions per paraula: bota, tremola, zoom, brilla, lletra a lletra. */
