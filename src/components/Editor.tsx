@@ -565,6 +565,16 @@ export function Editor() {
                   style={style}
                   onChange={setStyle}
                   onRegroup={(maxWords) => setCues(regroupCues(cues, maxWords))}
+                  onPreset={(next) => {
+                    // Un sol pas de desfer. Mantenim el tall de la persona, tret que l'estil sigui
+                    // d'una paraula a la vegada (o se'n surti): llavors tornem a tallar.
+                    record("preset");
+                    lastRecord.current = { kind: "", at: 0 };
+                    const single = next.maxWords === 1 || style.maxWords === 1;
+                    const maxWords = single ? next.maxWords : style.maxWords;
+                    if (maxWords !== style.maxWords && cues.length) setCuesRaw(regroupCues(cues, maxWords));
+                    setStyleRaw({ ...next, maxWords });
+                  }}
                 />
               )}
             </>

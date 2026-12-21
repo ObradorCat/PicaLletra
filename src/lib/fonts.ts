@@ -1,6 +1,8 @@
 import {
   Anton,
   Bebas_Neue,
+  DM_Serif_Display,
+  Fredoka,
   Instrument_Sans,
   Inter,
   Montserrat,
@@ -59,6 +61,18 @@ export const marker = Permanent_Marker({
   variable: "--font-marker",
 });
 
-export const fontVariables = [shrikhand, instrument, unbounded, inter, anton, montserrat, bebas, marker]
+export const serif = DM_Serif_Display({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--font-serif-display",
+});
+
+export const rounded = Fredoka({
+  subsets: ["latin", "latin-ext"],
+  weight: ["700"],
+  variable: "--font-rounded",
+});
+
+export const fontVariables = [shrikhand, instrument, unbounded, inter, anton, montserrat, bebas, marker, serif, rounded]
   .map((f) => f.variable)
   .join(" ");

@@ -114,9 +114,21 @@ export function drawSubtitle(
     let x = centerX - total / 2;
 
     if (style.background === "box" && !options.measureOnly) {
-      ctx.fillStyle = withAlpha(style.backgroundColor, style.backgroundOpacity);
-      roundRect(ctx, x - pad * 1.4, y - lineHeight / 2, total + pad * 2.8, lineHeight, fontSize * 0.18);
-      ctx.fill();
+      // Amb «paraula a paraula», el fons creix amb les paraules que ja han sortit (com una màquina d'escriure).
+      let boxWidth = total;
+      if (style.reveal === "word") {
+        boxWidth = 0;
+        let acc = 0;
+        for (let k = 0; k < ln.length; k++) {
+          acc += ln[k].width + (k ? space : 0);
+          if (time >= ln[k].start) boxWidth = acc;
+        }
+      }
+      if (boxWidth > 0) {
+        ctx.fillStyle = withAlpha(style.backgroundColor, style.backgroundOpacity);
+        roundRect(ctx, x - pad * 1.4, y - lineHeight / 2, boxWidth + pad * 2.8, lineHeight, fontSize * 0.18);
+        ctx.fill();
+      }
     }
 
     for (const w of ln) {
@@ -136,11 +148,19 @@ export function drawSubtitle(
       const fx = fxState(w.mark?.fx, time - w.start, w.end - w.start, [...w.text].length, index + 1);
       const unit = fontSize * w.markScale;
       const shown = fx.chars === undefined ? w.text : [...w.text].slice(0, fx.chars).join("");
+      // Paraules que encara no s'han dit: apagades (karaoke) o amagades fins que sonen.
+      const said = time >= w.start ? fade(time - w.start, REVEAL_FADE) : 0;
+      const visible = style.reveal === "word" ? said : style.reveal === "dim" ? DIM + (1 - DIM) * said : 1;
+      if (visible <= 0.001) {
+        x += w.width + space;
+        continue;
+      }
+      const rise = style.reveal === "word" ? (1 - said) * fontSize * 0.18 : 0;
       ctx.save();
-      ctx.translate(x + w.width / 2 + fx.dx * unit, y + fx.dy * unit);
+      ctx.translate(x + w.width / 2 + fx.dx * unit, y + fx.dy * unit + rise);
       if (fx.rotate) ctx.rotate(fx.rotate);
       ctx.scale(scale * fx.scale, scale * fx.scale);
-      ctx.globalAlpha *= fx.alpha;
+      ctx.globalAlpha *= fx.alpha * visible;
 
       if (glow > 0 && style.highlight === "box") {
         ctx.save();
@@ -162,7 +182,30 @@ export function drawSubtitle(
         ctx.restore();
       }
 
-      if (style.shadow) {
+      const shadowStyle = style.shadow ? (style.shadowStyle ?? "soft") : null;
+      if (shadowStyle === "hard" && shown) {
+        // Ombra dura, com un adhesiu: la mateixa paraula, desplaçada i d'un sol color.
+        ctx.save();
+        const off = fontSize * 0.1;
+        ctx.translate(off, off * 1.15);
+        ctx.fillStyle = ctx.strokeStyle = style.shadowColor ?? "#000000";
+        if (style.outline > 0) {
+          ctx.lineWidth = (style.outline / 100) * fontSize * 2;
+          ctx.strokeText(shown, -textWidth / 2, 0);
+        }
+        ctx.fillText(shown, -textWidth / 2, 0);
+        ctx.restore();
+      } else if (shadowStyle === "glow" && shown) {
+        // Llum de neó: el text difuminat del color de l'ombra, dues passades perquè brilli.
+        ctx.save();
+        ctx.shadowColor = style.shadowColor ?? style.highlightColor;
+        ctx.shadowBlur = fontSize * 0.55;
+        ctx.fillStyle = ctx.shadowColor;
+        ctx.fillText(shown, -textWidth / 2, 0);
+        ctx.shadowBlur = fontSize * 0.2;
+        ctx.fillText(shown, -textWidth / 2, 0);
+        ctx.restore();
+      } else if (shadowStyle === "soft") {
         ctx.shadowColor = "rgba(0,0,0,0.55)";
         ctx.shadowBlur = fontSize * 0.18 * w.markScale;
         ctx.shadowOffsetY = fontSize * 0.06 * w.markScale;
@@ -218,6 +261,11 @@ function clamp(v: number, min: number, max: number) {
   if (min > max) return (min + max) / 2;
   return Math.min(Math.max(v, min), max);
 }
+
+/** Temps que tarda a aparèixer una paraula amb «paraula a paraula» o karaoke, en segons. */
+const REVEAL_FADE = 0.12;
+/** Opacitat de les paraules que encara no s'han dit, amb karaoke. */
+const DIM = 0.38;
 
 /** Temps del fos d'entrada i sortida del color de la paraula activa, en segons. */
 const HIGHLIGHT_FADE = 0.08;

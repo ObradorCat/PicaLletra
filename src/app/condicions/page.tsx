@@ -28,8 +28,9 @@ export default function Condicions() {
 
       <h2>2. Qui pot fer-la servir</h2>
       <p>
-        Pots fer servir Picalletra sense registrar-te. Per crear un compte has de tenir com a mínim 14 anys i donar un
-        correu que sigui teu. Ets responsable de mantenir segura la teva contrasenya o el teu accés.
+        Pots obrir l&apos;editor i importar o escriure subtítols sense registrar-te. Per transcriure vídeos cal un compte:
+        has de tenir com a mínim 14 anys i donar un correu que sigui teu. Ets responsable de mantenir segur l&apos;accés
+        al teu correu, perquè és el que fem servir per deixar-te entrar.
       </p>
 
       <h2>3. Versió gratuïta i límits</h2>

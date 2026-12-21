@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { FONTS, PRESETS } from "@/lib/styles";
-import type { FontKey, HighlightMode, SubtitleStyle } from "@/lib/types";
+import { FONTS, PRESETS, sameLook } from "@/lib/styles";
+import { loadMyStyles, saveMyStyles, type SavedStyle } from "@/lib/storage";
+import type { FontKey, HighlightMode, RevealMode, ShadowStyle, SubtitleStyle } from "@/lib/types";
 
 interface Props {
   style: SubtitleStyle;
   onChange: (style: SubtitleStyle) => void;
+  /** Aplica un estil sencer (i, si cal, torna a tallar els subtítols amb les seves paraules). */
+  onPreset: (style: SubtitleStyle) => void;
   onRegroup: (maxWords: number) => void;
 }
 
@@ -17,55 +20,123 @@ const HIGHLIGHTS: { id: HighlightMode; label: string }[] = [
   { id: "pop", label: "Salt" },
 ];
 
-export function StylePanel({ style, onChange, onRegroup }: Props) {
+const REVEALS: { id: RevealMode; label: string }[] = [
+  { id: "all", label: "Totes" },
+  { id: "dim", label: "Karaoke" },
+  { id: "word", label: "Una a una" },
+];
+
+const SHADOWS: { id: ShadowStyle | "none"; label: string }[] = [
+  { id: "none", label: "Cap" },
+  { id: "soft", label: "Suau" },
+  { id: "hard", label: "Dura" },
+  { id: "glow", label: "Neó" },
+];
+
+export function StylePanel({ style, onChange, onPreset, onRegroup }: Props) {
   const set = <K extends keyof SubtitleStyle>(key: K, value: SubtitleStyle[K]) =>
     onChange({ ...style, [key]: value });
+  const [mine, setMine] = useState<SavedStyle[]>(() => loadMyStyles());
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState("");
+  const isMine = mine.some((m) => sameLook(m.style, style));
+  const shadowValue: ShadowStyle | "none" = style.shadow ? (style.shadowStyle ?? "soft") : "none";
+
+  const saveMine = () => {
+    const label = name.trim() || `El meu estil ${mine.length + 1}`;
+    const next = [{ id: `${Date.now()}`, name: label.slice(0, 24), style }, ...mine].slice(0, 12);
+    setMine(next);
+    saveMyStyles(next);
+    setNaming(false);
+    setName("");
+  };
 
   return (
     <div className="-mx-1 min-h-0 space-y-5 overflow-y-auto px-1 pb-2">
       <section>
-        <h3 className="m-0 mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-tinta/50">Estils ràpids</h3>
+        <h3 className="m-0 mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-tinta/50">
+          Estils ràpids <span className="font-normal normal-case tracking-normal">· {PRESETS.length}</span>
+        </h3>
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Estils ràpids">
-          {PRESETS.map((p) => {
-            const on =
-              p.style.font === style.font &&
-              p.style.color.toUpperCase() === style.color.toUpperCase() &&
-              p.style.highlight === style.highlight &&
-              p.style.background === style.background;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                aria-label={`Estil ${p.name}`}
-                onClick={() => onChange({ ...p.style, maxWords: style.maxWords, x: style.x, position: style.position, size: style.size })}
-                className={`pl-press flex h-14 items-center justify-center rounded-xl bg-tinta px-2 transition-shadow duration-200 ${
-                  on ? "shadow-[0_0_0_2px_#fffaf3,0_0_0_4px_var(--bitxo)]" : "hover:shadow-[0_6px_16px_-8px_rgb(27_20_16/0.6)]"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    fontFamily: FONTS[p.style.font].family,
-                    fontWeight: FONTS[p.style.font].weight,
-                    color: p.style.color,
-                    textTransform: p.style.uppercase ? "uppercase" : "none",
-                    WebkitTextStroke: p.style.outline ? `1px ${p.style.outlineColor}` : undefined,
-                    background: p.style.background === "box" ? p.style.backgroundColor : undefined,
-                    padding: "0 4px",
-                  }}
-                >
-                  {p.name.split("").map((ch, i) => (
-                    <span key={i} style={i < 4 && p.style.highlight !== "none" ? { color: p.style.highlightColor } : undefined}>
-                      {ch}
-                    </span>
-                  ))}
-                </span>
-              </button>
-            );
-          })}
+          {PRESETS.map((p) => (
+            <PresetTile
+              key={p.id}
+              name={p.name}
+              preset={p.style}
+              on={sameLook(p.style, style)}
+              onClick={() => onPreset({ ...p.style, x: style.x, position: p.style.position })}
+            />
+          ))}
         </div>
+      </section>
+
+      <section>
+        <div className="mb-1.5 flex items-center justify-between px-1">
+          <h3 className="m-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-tinta/50">Els meus estils</h3>
+          {!naming && !isMine && (
+            <button type="button" onClick={() => setNaming(true)} className="text-xs font-semibold text-bitxo hover:underline">
+              + Desa l&apos;estil actual
+            </button>
+          )}
+        </div>
+        {naming && (
+          <form
+            className="mb-2 flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveMine();
+            }}
+          >
+            <input
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Nom (p. ex. Els meus reels)"
+              aria-label="Nom de l'estil"
+              maxLength={24}
+              className="ed-field min-w-0 flex-1 py-1.5 text-sm"
+            />
+            <button type="submit" className="ed-btn ed-btn-primary">
+              Desa
+            </button>
+            <button type="button" onClick={() => setNaming(false)} className="ed-btn">
+              No
+            </button>
+          </form>
+        )}
+        {mine.length > 0 ? (
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Els meus estils">
+            {mine.map((m) => (
+              <div key={m.id} className="group relative">
+                <PresetTile
+                  name={m.name}
+                  preset={m.style}
+                  on={sameLook(m.style, style)}
+                  onClick={() => onPreset({ ...m.style })}
+                />
+                <button
+                  type="button"
+                  aria-label={`Esborra ${m.name}`}
+                  title="Esborra"
+                  onClick={() => {
+                    const next = mine.filter((x) => x.id !== m.id);
+                    setMine(next);
+                    saveMyStyles(next);
+                  }}
+                  className="absolute -right-1.5 -top-1.5 hidden h-6 w-6 place-items-center rounded-full bg-white text-xs font-bold text-tinta shadow ring-1 ring-tinta/15 group-focus-within:grid group-hover:grid"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          !naming && (
+            <p className="m-0 px-1 text-xs leading-relaxed text-tinta/50">
+              Retoca un estil al teu gust i desa&apos;l: el tindràs a punt per al proper vídeo.
+            </p>
+          )
+        )}
       </section>
 
       <Section title="Lletra">
@@ -106,6 +177,16 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
         {style.highlight !== "none" && (
           <ColorRow label="Color de la paraula" value={style.highlightColor} onChange={(v) => set("highlightColor", v)} />
         )}
+        <div className="py-2.5 text-sm">
+          <div className="mb-2 font-medium">Paraules que encara no s&apos;han dit</div>
+          <div className="ed-seg" role="group" aria-label="Paraules que encara no s'han dit">
+            {REVEALS.map((r) => (
+              <button key={r.id} type="button" onClick={() => set("reveal", r.id)} aria-pressed={(style.reveal ?? "all") === r.id}>
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </Section>
 
       <Section title="Contorn i fons">
@@ -113,7 +194,30 @@ export function StylePanel({ style, onChange, onRegroup }: Props) {
         {style.outline > 0 && (
           <ColorRow label="Color del contorn" value={style.outlineColor} onChange={(v) => set("outlineColor", v)} />
         )}
-        <Toggle label="Ombra" checked={style.shadow} onChange={(v) => set("shadow", v)} />
+        <div className="py-2.5 text-sm">
+          <div className="mb-2 font-medium">Ombra</div>
+          <div className="ed-seg" role="group" aria-label="Ombra">
+            {SHADOWS.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                aria-pressed={shadowValue === o.id}
+                onClick={() =>
+                  onChange(o.id === "none" ? { ...style, shadow: false } : { ...style, shadow: true, shadowStyle: o.id })
+                }
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {(shadowValue === "hard" || shadowValue === "glow") && (
+          <ColorRow
+            label={shadowValue === "glow" ? "Color de la llum" : "Color de l'ombra"}
+            value={style.shadowColor ?? (shadowValue === "glow" ? style.highlightColor : "#000000")}
+            onChange={(v) => set("shadowColor", v)}
+          />
+        )}
         <Toggle
           label="Fons darrere el text"
           checked={style.background === "box"}
@@ -265,5 +369,71 @@ function ColorRow({ label, value, onChange }: { label: string; value: string; on
         </label>
       </div>
     </div>
+  );
+}
+
+/** Botó d'un estil: el nom escrit amb la lletra, els colors i l'efecte de l'estil. */
+function PresetTile({ name, preset, on, onClick }: { name: string; preset: SubtitleStyle; on: boolean; onClick: () => void }) {
+  const font = FONTS[preset.font];
+  const shadow = preset.shadow ? (preset.shadowStyle ?? "soft") : null;
+  const textShadow =
+    shadow === "glow"
+      ? `0 0 6px ${preset.shadowColor ?? preset.highlightColor}, 0 0 12px ${preset.shadowColor ?? preset.highlightColor}`
+      : shadow === "hard"
+        ? `2px 2px 0 ${preset.shadowColor ?? "#000"}`
+        : undefined;
+  const chars = name.split("");
+  const lit = Math.ceil(chars.length / 2);
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      aria-label={`Estil ${name}`}
+      title={name}
+      onClick={onClick}
+      className={`pl-press flex h-14 w-full items-center justify-center overflow-hidden rounded-xl bg-tinta px-2 transition-shadow duration-200 ${
+        on ? "shadow-[0_0_0_2px_#fffaf3,0_0_0_4px_var(--bitxo)]" : "hover:shadow-[0_6px_16px_-8px_rgb(27_20_16/0.6)]"
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className="truncate"
+        style={{
+          fontFamily: font.family,
+          fontWeight: font.weight,
+          fontSize: preset.font === "anton" || preset.font === "bebas" ? 17 : 15,
+          color: preset.color,
+          textTransform: preset.uppercase ? "uppercase" : "none",
+          WebkitTextStroke: preset.outline ? `1px ${preset.outlineColor}` : undefined,
+          paintOrder: "stroke fill",
+          textShadow,
+          background: preset.background === "box" ? preset.backgroundColor : undefined,
+          borderRadius: 4,
+          padding: "0 4px",
+        }}
+      >
+        {chars.map((ch, i) => {
+          const dim = preset.reveal === "dim" && i >= lit;
+          const hl = i < lit && preset.highlight !== "none";
+          return (
+            <span
+              key={i}
+              style={
+                hl && preset.highlight === "box"
+                  ? { background: preset.highlightColor, color: preset.color }
+                  : hl
+                    ? { color: preset.highlightColor }
+                    : dim
+                      ? { opacity: 0.4 }
+                      : undefined
+              }
+            >
+              {ch}
+            </span>
+          );
+        })}
+      </span>
+    </button>
   );
 }

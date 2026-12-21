@@ -12,8 +12,10 @@ export function keywordLook(style: SubtitleStyle): Omit<WordMark, "auto"> {
   return { scale: 1.25, color, fx: "zoom" };
 }
 
-const btn = "rounded-full border-2 border-tinta bg-white px-3 py-1 font-semibold hover:bg-mel";
-const undo = "rounded-full px-3 py-1 font-semibold text-tinta/70 hover:bg-tinta/5";
+// Van sobre l'escenari fosc del vídeo: xips clars sobre fosc, perquè es llegeixin bé.
+const btn =
+  "rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 font-semibold text-paper transition-colors hover:bg-mel hover:text-tinta focus-visible:outline-2 focus-visible:outline-mel";
+const undo = "rounded-full px-3 py-1.5 font-semibold text-paper/70 hover:bg-white/10 hover:text-paper";
 
 /** Botons per fer de cop tot el vídeo més viu: paraules clau destacades i emojis que salten. */
 export function AutoFxButtons({ cues, style, onChange }: { cues: Cue[]; style: SubtitleStyle; onChange: (cues: Cue[]) => void }) {
@@ -23,7 +25,7 @@ export function AutoFxButtons({ cues, style, onChange }: { cues: Cue[]; style: S
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+    <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm">
       <button
         type="button"
         onClick={() => {
@@ -77,7 +79,7 @@ export function AutoFxButtons({ cues, style, onChange }: { cues: Cue[]; style: S
         </button>
       )}
       {note && (
-        <span role="status" className="basis-full text-tinta/60">
+        <span role="status" className="basis-full text-center text-paper/70">
           {note}
         </span>
       )}

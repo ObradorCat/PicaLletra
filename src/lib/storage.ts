@@ -54,3 +54,31 @@ export function downloadBlob(blob: Blob, filename: string) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
+
+/** Un estil que la persona ha desat amb un nom («Els meus estils»). */
+export interface SavedStyle {
+  id: string;
+  name: string;
+  style: SubtitleStyle;
+}
+
+const MY_STYLES = "picalletra:els-meus-estils";
+
+export function loadMyStyles(): SavedStyle[] {
+  if (typeof localStorage === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(MY_STYLES);
+    const list = raw ? (JSON.parse(raw) as SavedStyle[]) : [];
+    return Array.isArray(list) ? list.filter((s) => s && s.style && s.name) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveMyStyles(list: SavedStyle[]) {
+  try {
+    localStorage.setItem(MY_STYLES, JSON.stringify(list));
+  } catch {
+    /* sense espai */
+  }
+}
