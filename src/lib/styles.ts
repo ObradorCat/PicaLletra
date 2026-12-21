@@ -1,4 +1,4 @@
-import { anton, bebas, instrument, inter, marker, montserrat, shrikhand, unbounded } from "./fonts";
+import { anton, bebas, instrument, inter, marker, montserrat, rounded, serif, shrikhand, unbounded } from "./fonts";
 import type { FontKey, SubtitleStyle } from "./types";
 
 export const FONTS: Record<FontKey, { label: string; family: string; weight: number }> = {
@@ -10,6 +10,8 @@ export const FONTS: Record<FontKey, { label: string; family: string; weight: num
   anton: { label: "Anton", family: anton.style.fontFamily, weight: 400 },
   bebas: { label: "Bebas Neue", family: bebas.style.fontFamily, weight: 400 },
   marker: { label: "Retolador", family: marker.style.fontFamily, weight: 400 },
+  serif: { label: "Elegant (DM Serif)", family: serif.style.fontFamily, weight: 400 },
+  rounded: { label: "Rodona (Fredoka)", family: rounded.style.fontFamily, weight: 700 },
 };
 
 export const PRESETS: { id: string; name: string; style: SubtitleStyle }[] = [
@@ -153,6 +155,189 @@ export const PRESETS: { id: string; name: string; style: SubtitleStyle }[] = [
       maxWords: 4,
     },
   },
+  {
+    id: "karaoke",
+    name: "Karaoke",
+    style: {
+      font: "montserrat",
+      size: 4.8,
+      uppercase: true,
+      color: "#FFFFFF",
+      highlight: "color",
+      highlightColor: "#FFC531",
+      outlineColor: "#000000",
+      outline: 10,
+      shadow: false,
+      background: "none",
+      backgroundColor: "#000000",
+      backgroundOpacity: 0.6,
+      position: 70,
+      maxWords: 5,
+      reveal: "dim",
+    },
+  },
+  {
+    id: "rafega",
+    name: "Ràfega",
+    style: {
+      font: "anton",
+      size: 9.5,
+      uppercase: true,
+      color: "#FFFFFF",
+      highlight: "pop",
+      highlightColor: "#FFFFFF",
+      outlineColor: "#000000",
+      outline: 12,
+      shadow: true,
+      background: "none",
+      backgroundColor: "#000000",
+      backgroundOpacity: 0.6,
+      position: 55,
+      maxWords: 1,
+    },
+  },
+  {
+    id: "neo",
+    name: "Neó",
+    style: {
+      font: "unbounded",
+      size: 4.6,
+      uppercase: true,
+      color: "#FFFFFF",
+      highlight: "color",
+      highlightColor: "#3CF0B4",
+      outlineColor: "#000000",
+      outline: 0,
+      shadow: true,
+      shadowStyle: "glow",
+      shadowColor: "#FF3EA5",
+      background: "none",
+      backgroundColor: "#000000",
+      backgroundOpacity: 0.6,
+      position: 68,
+      maxWords: 3,
+    },
+  },
+  {
+    id: "adhesiu",
+    name: "Adhesiu",
+    style: {
+      font: "unbounded",
+      size: 5.2,
+      uppercase: true,
+      color: "#FFFFFF",
+      highlight: "color",
+      highlightColor: "#FFC531",
+      outlineColor: "#000000",
+      outline: 14,
+      shadow: true,
+      shadowStyle: "hard",
+      shadowColor: "#FF4A1C",
+      background: "none",
+      backgroundColor: "#000000",
+      backgroundOpacity: 0.6,
+      position: 66,
+      maxWords: 3,
+    },
+  },
+  {
+    id: "teclat",
+    name: "Teclat",
+    style: {
+      font: "inter",
+      size: 4,
+      uppercase: false,
+      color: "#000000",
+      highlight: "none",
+      highlightColor: "#FF4A1C",
+      outlineColor: "#000000",
+      outline: 0,
+      shadow: false,
+      background: "box",
+      backgroundColor: "#FFFFFF",
+      backgroundOpacity: 0.95,
+      position: 80,
+      maxWords: 6,
+      reveal: "word",
+    },
+  },
+  {
+    id: "elegant",
+    name: "Elegant",
+    style: {
+      font: "serif",
+      size: 5,
+      uppercase: false,
+      color: "#FFFFFF",
+      highlight: "none",
+      highlightColor: "#FFC531",
+      outlineColor: "#000000",
+      outline: 0,
+      shadow: true,
+      background: "none",
+      backgroundColor: "#000000",
+      backgroundOpacity: 0.6,
+      position: 82,
+      maxWords: 6,
+      reveal: "word",
+    },
+  },
+  {
+    id: "bombolla",
+    name: "Bombolla",
+    style: {
+      font: "rounded",
+      size: 5.2,
+      uppercase: false,
+      color: "#FFFFFF",
+      highlight: "box",
+      highlightColor: "#7B5CFF",
+      outlineColor: "#000000",
+      outline: 10,
+      shadow: false,
+      background: "none",
+      backgroundColor: "#000000",
+      backgroundOpacity: 0.6,
+      position: 70,
+      maxWords: 3,
+    },
+  },
+  {
+    id: "podcast",
+    name: "Podcast",
+    style: {
+      font: "montserrat",
+      size: 3.8,
+      uppercase: false,
+      color: "#1B1410",
+      highlight: "color",
+      highlightColor: "#FF4A1C",
+      outlineColor: "#000000",
+      outline: 0,
+      shadow: false,
+      background: "box",
+      backgroundColor: "#FFF3E2",
+      backgroundOpacity: 0.95,
+      position: 80,
+      maxWords: 7,
+    },
+  },
 ];
+
+/** Si dos estils són el mateix (per marcar quin està triat), sense mirar mida, posició ni tall. */
+export function sameLook(a: SubtitleStyle, b: SubtitleStyle): boolean {
+  return (
+    a.font === b.font &&
+    a.color.toUpperCase() === b.color.toUpperCase() &&
+    a.highlight === b.highlight &&
+    a.highlightColor.toUpperCase() === b.highlightColor.toUpperCase() &&
+    a.background === b.background &&
+    a.uppercase === b.uppercase &&
+    a.outline === b.outline &&
+    a.shadow === b.shadow &&
+    (a.shadowStyle ?? "soft") === (b.shadowStyle ?? "soft") &&
+    (a.reveal ?? "all") === (b.reveal ?? "all")
+  );
+}
 
 export const DEFAULT_STYLE: SubtitleStyle = PRESETS[0].style;

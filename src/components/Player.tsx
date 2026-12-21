@@ -4,7 +4,9 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { cueAt } from "@/lib/cues";
 import { drawSubtitle, ensureFont, type SubtitleLayout } from "@/lib/render";
 import type { Cue, SubtitleStyle } from "@/lib/types";
+import { Transport } from "./Transport";
 import { WordMarkBar } from "./WordMarkBar";
+import { AutoFxButtons } from "./AutoFxButtons";
 
 /** La paraula triada per destacar-la: subtítol i posició dins del text. */
 export interface WordRef {
@@ -19,6 +21,8 @@ export interface PlayerHandle {
   seek: (time: number) => void;
   play: () => void;
   pause: () => void;
+  toggle: () => void;
+  toggleMute: () => void;
   readonly time: number;
 }
 
@@ -26,6 +30,10 @@ interface Props {
   src: string;
   cues: Cue[];
   style: SubtitleStyle;
+  /** Temps actual i durada (els porta l'editor), per a la línia de temps. */
+  time: number;
+  duration: number;
+  activeId?: string;
   onTime: (time: number) => void;
   onDuration: (duration: number) => void;
   /** Si hi és, es pot moure i redimensionar el subtítol directament sobre el vídeo. */
@@ -43,7 +51,7 @@ const SNAP = 1.5;
 
 /** El vídeo amb els subtítols dibuixats a sobre, igual que quedaran exportats. */
 export const Player = forwardRef<PlayerHandle, Props>(function Player(
-  { src, cues, style, onTime, onDuration, onStyleChange, onCuesChange, selectedWord, onSelectWord },
+  { src, cues, style, time, duration, activeId, onTime, onDuration, onStyleChange, onCuesChange, selectedWord, onSelectWord },
   ref,
 ) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -55,6 +63,8 @@ export const Player = forwardRef<PlayerHandle, Props>(function Player(
   // Últim dibuix: on és el subtítol, en píxels del canvas, i quin subtítol era.
   const layout = useRef<{ layout: SubtitleLayout | null; cueId?: string; dpr: number }>({ layout: null, dpr: 1 });
   const gesture = useRef<Gesture | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
   const [guide, setGuide] = useState<{ v: boolean; h: boolean }>({ v: false, h: false });
   const editable = !!onStyleChange;
 
@@ -64,10 +74,24 @@ export const Player = forwardRef<PlayerHandle, Props>(function Player(
     },
     play: () => void videoRef.current?.play(),
     pause: () => videoRef.current?.pause(),
+    toggle,
+    toggleMute,
     get time() {
       return videoRef.current?.currentTime ?? 0;
     },
   }));
+
+  function toggle() {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused || v.ended) void v.play();
+    else v.pause();
+  }
+
+  function toggleMute() {
+    const v = videoRef.current;
+    if (v) v.muted = !v.muted;
+  }
 
   useEffect(() => {
     void ensureFont(style);
@@ -256,15 +280,19 @@ export const Player = forwardRef<PlayerHandle, Props>(function Player(
   const selectedCue = selectedWord ? cues.find((c) => c.id === selectedWord.cueId) : undefined;
 
   return (
-    <div className="mx-auto w-fit max-w-full">
-    <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-[28px] border-[3px] border-tinta bg-tinta shadow-[4px_4px_0_#1B1410]">
+    <div className="flex w-full flex-col items-center">
+    <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-[14px] bg-black">
       <video
         ref={videoRef}
         src={src}
-        controls
         playsInline
-        className="block max-h-[52vh] max-w-full lg:max-h-[calc(100vh-15rem)]"
+        className="block max-h-[38vh] max-w-full sm:max-h-[52vh] lg:max-h-[calc(100vh-19rem)]"
         onLoadedMetadata={(e) => onDuration(e.currentTarget.duration)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+        onClick={toggle}
       />
       <canvas
         ref={canvasRef}
@@ -305,6 +333,21 @@ export const Player = forwardRef<PlayerHandle, Props>(function Player(
         </>
       )}
     </div>
+    <div className="w-full max-w-[560px]">
+    <Transport
+      cues={cues}
+      time={time}
+      duration={duration}
+      playing={playing}
+      muted={muted}
+      activeId={activeId}
+      onToggle={toggle}
+      onMute={toggleMute}
+      onSeek={(t) => {
+        if (videoRef.current) videoRef.current.currentTime = t;
+      }}
+    />
+    </div>
     {editable && selectedWord && selectedCue && onCuesChange && (
       <WordMarkBar
         cue={selectedCue}
@@ -313,6 +356,9 @@ export const Player = forwardRef<PlayerHandle, Props>(function Player(
         onChange={(next) => onCuesChange(cues.map((c) => (c.id === next.id ? next : c)))}
         onClose={() => onSelectWord?.(null)}
       />
+    )}
+    {editable && !selectedWord && onCuesChange && cues.length > 0 && (
+      <AutoFxButtons cues={cues} style={style} onChange={onCuesChange} />
     )}
     </div>
   );

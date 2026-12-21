@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { NavAccount } from "@/components/NavAccount";
 import { ComFunciona } from "@/components/ComFunciona";
-import { Logo, Wordmark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { StylePicker } from "@/components/StylePicker";
+import { StyleGallery } from "@/components/StyleGallery";
+import { PRESETS } from "@/lib/styles";
 import { HeroPhone } from "@/components/motion/HeroPhone";
 import { Reveal } from "@/components/motion/Reveal";
 import { PereScene } from "@/components/PereScene";
@@ -14,7 +17,7 @@ const ADVANTAGES = [
   },
   {
     title: "Subtítols amb personalitat",
-    text: "Res de lletres avorrides i plantilles de fa quinze anys. Tria un estil animat i fes-lo teu.",
+    text: "Res de lletres avorrides. Paraules que boten, emojis que salten i paraules clau destacades amb un sol toc.",
   },
   {
     title: "Tu tens l'última paraula",
@@ -37,7 +40,7 @@ const ADVANTAGES = [
 const FAQ = [
   {
     q: "Picalletra és gratis?",
-    a: "Sí. Mentre estem de proves és gratis i no cal registrar-se. I sense marca d'aigua: no som tan dolents.",
+    a: "Sí. Tens 30 minuts de vídeo gratis cada mes: només cal entrar amb el teu correu, sense contrasenyes. I sense marca d'aigua: no som tan dolents.",
   },
   {
     q: "Funciona bé amb el català?",
@@ -139,10 +142,18 @@ export default function Home() {
           <Reveal>
             <StylePicker />
           </Reveal>
-          <p className="m-0 max-w-[34em] text-lg font-medium leading-normal">
-            I això només és el començament: a l&apos;editor pots canviar la lletra, el color i la mida de cada estil, i
-            n&apos;anirem afegint de nous.
-          </p>
+          <div className="flex flex-col gap-6 pt-6">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+              <h3 className="font-display m-0 text-[clamp(30px,3.2vw,42px)] leading-tight">
+                {PRESETS.length} estils, tal com surten al vídeo
+              </h3>
+              <p className="m-0 max-w-[30em] text-lg font-medium leading-normal">
+                Karaoke, neó, paraula a paraula, adhesiu… Tria&apos;n un, canvia-li la lletra i els colors, i desa&apos;l
+                com a teu per al proper vídeo.
+              </p>
+            </div>
+            <StyleGallery />
+          </div>
         </div>
       </section>
 
@@ -206,16 +217,11 @@ export default function Home() {
           <Link href="/editor" className={btnMain}>
             Comença gratis
           </Link>
-          <span className="text-[17px] font-semibold text-mel">Sense registre. Sense marca d&apos;aigua. Sense històries.</span>
+          <span className="text-[17px] font-semibold text-mel">30 minuts gratis cada mes. Sense marca d&apos;aigua. Sense històries.</span>
         </div>
       </section>
 
-      <footer className="border-t-[3px] border-tinta bg-bitxo">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-12 gap-y-6 px-5 py-14">
-          <Wordmark tone="red" className="text-6xl" />
-          <p className="m-0 max-w-[24em] text-lg font-semibold leading-normal">El català, lletra a lletra.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

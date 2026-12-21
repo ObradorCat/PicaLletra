@@ -22,7 +22,16 @@ export interface WordMark {
   /** Multiplica la mida de la lletra (1 = igual). */
   scale?: number;
   color?: string;
+  /** Animació de la paraula quan es diu. */
+  fx?: WordFx;
+  /** Emoji que salta de la paraula quan es diu. */
+  emoji?: string;
+  /** La va posar «Paraules clau automàtiques» (es pot treure de cop). */
+  auto?: boolean;
 }
+
+/** Animacions per paraula: bota, tremola, zoom, brilla, lletra a lletra. */
+export type WordFx = "bounce" | "shake" | "zoom" | "glow" | "type";
 
 export type FontKey =
   | "shrikhand"
@@ -32,10 +41,16 @@ export type FontKey =
   | "montserrat"
   | "anton"
   | "bebas"
-  | "marker";
+  | "marker"
+  | "serif"
+  | "rounded";
 
 export type HighlightMode = "none" | "color" | "box" | "pop";
 export type BackgroundMode = "none" | "box";
+/** Com es veuen les paraules que encara no s'han dit: totes, apagades (karaoke) o amagades. */
+export type RevealMode = "all" | "dim" | "word";
+/** Tipus d'ombra: suau (difuminada), dura (adhesiu, desplaçada) o llum de neó. */
+export type ShadowStyle = "soft" | "hard" | "glow";
 
 export interface SubtitleStyle {
   font: FontKey;
@@ -50,6 +65,12 @@ export interface SubtitleStyle {
   /** Gruix del contorn, en % de la mida de la lletra. */
   outline: number;
   shadow: boolean;
+  /** Tipus d'ombra quan `shadow` és cert (si no hi és, suau). */
+  shadowStyle?: ShadowStyle;
+  /** Color de l'ombra dura o de la llum de neó (si no hi és, negre o el color de destacar). */
+  shadowColor?: string;
+  /** Paraules que encara no s'han dit (si no hi és, totes visibles). */
+  reveal?: RevealMode;
   background: BackgroundMode;
   backgroundColor: string;
   backgroundOpacity: number;
