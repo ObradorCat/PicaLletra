@@ -6,7 +6,7 @@ import { Player, type PlayerHandle, type WordRef } from "./Player";
 import { StylePanel } from "./StylePanel";
 import { buildCuesFromWords, cueAt, regroupCues } from "@/lib/cues";
 import { demoCues } from "@/lib/demo";
-import { exportBurnedVideo, pickMimeType, type ExportHandle } from "@/lib/exportVideo";
+import { canExportFast, exportBurnedVideo, pickMimeType, type ExportHandle } from "@/lib/exportVideo";
 import { DEFAULT_STYLE } from "@/lib/styles";
 import { downloadBlob, loadProject, loadStyle, saveProject, saveStyle } from "@/lib/storage";
 import { parseSubtitles, toSRT, toVTT } from "@/lib/subtitles";
@@ -580,12 +580,14 @@ export function Editor() {
               Enganxant els subtítols…
             </h2>
             <p className="mb-0 mt-1.5 text-sm text-tinta/60">
-              Es fa al teu dispositiu. Deixa aquesta pestanya oberta fins que acabi.
+              {canExportFast()
+                ? "Es fa al teu dispositiu. Sol anar més ràpid que la durada del vídeo. Deixa aquesta pestanya oberta."
+                : "Es fa al teu dispositiu i tarda el mateix que dura el vídeo. No canviïs de pestanya mentrestant."}
             </p>
             <button type="button" onClick={() => exporting.handle.cancel()} className="ed-btn mt-6">
               Cancel·la
             </button>
-            {pickMimeType()?.includes("webm") && (
+            {!canExportFast() && pickMimeType()?.includes("webm") && (
               <p className="mb-0 mt-4 text-xs text-tinta/55">
                 Aquest navegador exporta en WebM. Per a MP4, fes servir Chrome o Safari actualitzats.
               </p>
