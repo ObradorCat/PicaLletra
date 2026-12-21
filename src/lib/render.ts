@@ -1,6 +1,7 @@
 import { FONTS } from "./styles";
 import { wordTimings } from "./cues";
 import { fade, springFromRest } from "./motion";
+import { EMOJI_FONT, emojiBurst, fxState } from "./effects";
 import type { Cue, SubtitleStyle } from "./types";
 
 /** Rectangle en píxels del canvas. */
@@ -131,9 +132,15 @@ export function drawSubtitle(
       // Amplada del text a mida normal (sense marca ni salt): després ho escalem tot junt.
       const textWidth = w.width / reserve / w.markScale;
       const wordLine = baseLine;
+      // Efecte de la paraula (bota, tremola…): depèn només del temps, com tota la resta.
+      const fx = fxState(w.mark?.fx, time - w.start, w.end - w.start, [...w.text].length, index + 1);
+      const unit = fontSize * w.markScale;
+      const shown = fx.chars === undefined ? w.text : [...w.text].slice(0, fx.chars).join("");
       ctx.save();
-      ctx.translate(x + w.width / 2, y);
-      ctx.scale(scale, scale);
+      ctx.translate(x + w.width / 2 + fx.dx * unit, y + fx.dy * unit);
+      if (fx.rotate) ctx.rotate(fx.rotate);
+      ctx.scale(scale * fx.scale, scale * fx.scale);
+      ctx.globalAlpha *= fx.alpha;
 
       if (glow > 0 && style.highlight === "box") {
         ctx.save();
@@ -141,6 +148,17 @@ export function drawSubtitle(
         ctx.fillStyle = style.highlightColor;
         roundRect(ctx, -textWidth / 2 - pad, -wordLine / 2 + pad * 0.3, textWidth + pad * 2, wordLine - pad * 0.6, fontSize * 0.16);
         ctx.fill();
+        ctx.restore();
+      }
+
+      if (fx.glow > 0 && shown) {
+        // Llum al voltant de la paraula, del seu color (o del color de destacar).
+        ctx.save();
+        ctx.shadowColor = w.mark?.color ?? style.highlightColor;
+        ctx.shadowBlur = fontSize * 1.1 * fx.glow;
+        ctx.fillStyle = ctx.shadowColor;
+        ctx.globalAlpha *= Math.min(1, fx.glow * 1.2);
+        for (let k = 0; k < 3; k++) ctx.fillText(shown, -textWidth / 2, 0);
         ctx.restore();
       }
 
@@ -152,23 +170,45 @@ export function drawSubtitle(
       if (style.outline > 0) {
         ctx.strokeStyle = style.outlineColor;
         ctx.lineWidth = (style.outline / 100) * fontSize * 2;
-        ctx.strokeText(w.text, -textWidth / 2, 0);
+        ctx.strokeText(shown, -textWidth / 2, 0);
         ctx.shadowColor = "transparent";
       }
       ctx.fillStyle = w.mark?.color ?? style.color;
-      ctx.fillText(w.text, -textWidth / 2, 0);
+      ctx.fillText(shown, -textWidth / 2, 0);
       // El color de la paraula activa entra i surt amb un fos curt, en lloc de canviar de cop.
       if (glow > 0 && (style.highlight === "color" || style.highlight === "pop")) {
         ctx.shadowColor = "transparent";
         ctx.globalAlpha *= glow;
         ctx.fillStyle = style.highlightColor;
-        ctx.fillText(w.text, -textWidth / 2, 0);
+        ctx.fillText(shown, -textWidth / 2, 0);
       }
       ctx.restore();
 
       x += w.width + space;
     }
   });
+
+  // Emojis que salten de les paraules marcades, per sobre de tot.
+  if (!options.measureOnly) {
+    ctx.textAlign = "center";
+    ctx.shadowColor = "transparent";
+    for (const wb of layout.words) {
+      const w = measured[wb.index];
+      if (!w.mark?.emoji) continue;
+      const unit = fontSize * Math.max(1, w.markScale);
+      const parts = emojiBurst(time - w.start, wb.x + wb.w / 2, wb.y + wb.h * 0.1, unit, cue.start + wb.index * 0.37 + 1);
+      for (const p of parts) {
+        if (p.size <= 0.5) continue;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotate);
+        ctx.font = `${p.size}px ${EMOJI_FONT}`;
+        ctx.fillText(w.mark.emoji, 0, 0);
+        ctx.restore();
+      }
+    }
+  }
   ctx.restore();
   return layout;
 }

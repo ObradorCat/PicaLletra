@@ -6,6 +6,7 @@ import { drawSubtitle, ensureFont, type SubtitleLayout } from "@/lib/render";
 import type { Cue, SubtitleStyle } from "@/lib/types";
 import { Transport } from "./Transport";
 import { WordMarkBar } from "./WordMarkBar";
+import { AutoFxButtons } from "./AutoFxButtons";
 
 /** La paraula triada per destacar-la: subtítol i posició dins del text. */
 export interface WordRef {
@@ -355,6 +356,9 @@ export const Player = forwardRef<PlayerHandle, Props>(function Player(
         onChange={(next) => onCuesChange(cues.map((c) => (c.id === next.id ? next : c)))}
         onClose={() => onSelectWord?.(null)}
       />
+    )}
+    {editable && !selectedWord && onCuesChange && cues.length > 0 && (
+      <AutoFxButtons cues={cues} style={style} onChange={onCuesChange} />
     )}
     </div>
   );
