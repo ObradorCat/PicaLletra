@@ -56,3 +56,34 @@ I obres http://localhost:3000.
 - `src/lib/server/accounts.ts` + `src/app/api/usage/route.ts`: comptes i minuts al servidor.
 - `src/lib/useAccount.ts`, `src/components/LoginForm.tsx`, `src/app/entra`, `src/app/compte`: comptes al navegador.
 - Proves: `npm test` (Vitest).
+
+## Premium amb Paddle (amagat)
+
+El Premium (4,99 €/mes o 49 €/any, 10 hores al mes) es cobra amb [Paddle](https://www.paddle.com), que ven
+al client i porta l'IVA. Tot queda amagat fins que `NEXT_PUBLIC_PREMIUM_ENABLED=1` (vegeu `.env.example`).
+
+1. A Paddle (primer a *sandbox*): crea el producte «Picalletra Premium» amb dos preus (mensual i anual) i
+   copia'n els `pri_...`. Crea una clau d'API i un *client-side token*.
+2. A *Developer tools → Notifications*, crea una destinació cap a `https://<domini>/api/paddle/webhook` amb
+   els esdeveniments `subscription.*` i `transaction.completed` i copia'n el secret a `PADDLE_WEBHOOK_SECRET`.
+3. Posa les variables a Vercel, aplica la migració `supabase/migrations/20261214010000_premium_paddle.sql`
+   i encén l'interruptor.
+
+Com funciona: a «El meu compte» la persona tria mensual o anual i s'obre el pagament de Paddle amb el seu
+`user_id`. Paddle avisa `/api/paddle/webhook` (signatura comprovada) i el perfil passa a `premium`; el límit de
+minuts el llegeix del pla. Amb Premium, «Gestiona la subscripció» obre el portal de Paddle
+(`/api/billing/portal`) per canviar la targeta, veure factures o cancel·lar.
+
+## Panell d'administració (`/admin`)
+
+Només hi entren els correus de `ADMIN_EMAILS` (variable del servidor). Cada petició a `/api/admin/*` comprova
+la sessió al servidor; amagar la pàgina no és la protecció. Cal aplicar la migració
+`supabase/migrations/20261214020000_panell_admin.sql`.
+
+- **Resum**: usuaris, actius, Premium (pagant i regalats), ingressos, minuts i vídeos del mes, gràfics de 30 dies.
+- **Usuaris**: cerca per correu, minuts propis, tornar els minuts del mes, regalar Premium (`premium_until`,
+  no toca Paddle), blocar (no pot transcriure) i notes.
+- **Codis de descompte**: es creen, llisten i desactiven directament a Paddle (`/discounts`).
+- **Influencers**: enllaç `/r/<codi>` (galeta 60 dies; el compte s'hi lliga si és nou, 30 dies) i codi de
+  Paddle amb el mateix nom (20% els 3 primers mesos). Quan algú que han portat paga per primer cop
+  (`transaction.completed`), l'influencer guanya mesos de Premium gratis al seu compte. No es paguen diners.
